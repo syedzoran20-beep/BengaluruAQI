@@ -1,0 +1,959 @@
+﻿const $ = id => document.getElementById(id);
+
+let historyChart = null;
+let comparisonChart = null;
+let correlationChart = null;
+
+let selectedStation = "Bapuji Nagar";
+
+const stations = [
+    "Bapuji Nagar",
+    "BTM Layout",
+    "Hombegowda Nagar",
+    "Peenya"
+];
+
+const chartColors = ["#c8f169", "#70bd78", "#ed9a61", "#8bb8ed"];
+
+function setText(id, value, suffix = "") {
+    const element = $(id);
+    if (element && value !== undefined && value !== null) {
+        element.textContent = `${value}${suffix}`;
+    }
+}
+
+function number(value, digits = 1) {
+    if (value === undefined || value === null || value === "") return "--";
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed.toFixed(digits) : "--";
+}
+
+function formatDate(value) {
+    if (!value) return "--";
+
+    const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+
+    if (Number.isNaN(date.getTime())) return String(value);
+
+    return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+async function api(path) {
+    const response = await fetch(path);
+
+    if (!response.ok) {
+        let message = `Request failed (${response.status})`;
+
+        try {
+            const error = await response.json();
+            message = error.detail?.message || error.detail || message;
+        } catch (_) {}
+
+        throw new Error(message);
+    }
+
+    return response.json();
+}
+
+function chartEmpty(id, message) {
+    const element = $(id);
+    if (element) {
+        element.textContent = message;
+        element.style.display = "grid";
+    }
+}
+
+function chartReady(id) {
+    const element = $(id);
+    if (element) element.style.display = "none";
+}
+
+function baseChartOptions() {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 650 },
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#b5c2b2",
+                    usePointStyle: true,
+                    padding: 18,
+                    boxWidth: 8
+                }
+            },
+            tooltip: {
+                backgroundColor: "#101812",
+                titleColor: "#c8f169",
+                bodyColor: "#edf3e8",
+                borderColor: "rgba(200,241,105,.2)",
+                borderWidth: 1,
+                padding: 12
+            }
+        },
+        scales: {
+            x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: {
+                    color: "#879587",
+                    maxTicksLimit: 8,
+                    maxRotation: 0
+                }
+            },
+            y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: "rgba(220,235,215,.07)" },
+                ticks: { color: "#879587", padding: 9 }
+            }
+        }
+    };
+}
+
+// --------------------------------------------------
+// ANALYTICS LAB: BUILD UI
+// --------------------------------------------------
+
+function createAnalyticsSection() {
+    if ($("analyticsLab")) return;
+
+    const about = document.querySelector(".about-panel");
+    if (!about) return;
+
+    const section = document.createElement("section");
+    section.id = "analyticsLab";
+    section.className = "analytics-lab section-block";
+
+    section.innerHTML = `
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">07 / DEEP DATA INTELLIGENCE</span>
+                <h2>Inside the numbers.</h2>
+                <p>Explore station differences, atmospheric relationships and dataset coverage.</p>
+            </div>
+            <span class="section-note"><i class="fa-solid fa-chart-simple"></i> DATA-DRIVEN ANALYSIS</span>
+        </div>
+
+        <div class="analytics-stat-grid">
+            <article class="analytics-stat">
+                <span>HISTORICAL READINGS</span>
+                <strong id="analyticsRecords">--</strong>
+                <small>Pollution records</small>
+            </article>
+            <article class="analytics-stat">
+                <span>MONITORING STATIONS</span>
+                <strong id="analyticsStations">--</strong>
+                <small>Available locations</small>
+            </article>
+            <article class="analytics-stat">
+                <span>AVERAGE PM2.5</span>
+                <strong id="analyticsMean">--</strong>
+                <small>µg/m³ · Dataset-wide</small>
+            </article>
+            <article class="analytics-stat">
+                <span>DATA THROUGH</span>
+                <strong id="analyticsLatest">--</strong>
+                <small>Latest pollution observation</small>
+            </article>
+        </div>
+
+        <article class="panel analytics-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">08 / COMPARATIVE ANALYSIS</span>
+                    <h2>Four stations. One comparison.</h2>
+                    <p>Compare actual daily PM2.5 observations across the monitoring network.</p>
+                </div>
+                <div class="range-select">
+                    <i class="fa-regular fa-calendar"></i>
+                    <select id="comparisonRange" aria-label="Comparison period">
+                        <option value="30">30 days</option>
+                        <option value="90">90 days</option>
+                        <option value="180">6 months</option>
+                        <option value="365">1 year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="analytics-chart-container">
+                <canvas id="comparisonChart"></canvas>
+                <div id="comparisonEmpty" class="chart-empty">Loading station comparison...</div>
+            </div>
+            <div class="analytics-footnote" id="comparisonNote">
+                Comparison uses a shared calendar window. Missing observations are not filled.
+            </div>
+        </article>
+
+        <article class="panel analytics-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">09 / WEATHER RELATIONSHIPS</span>
+                    <h2>When weather meets pollution.</h2>
+                    <p>Explore how meteorological variables are associated with PM2.5.</p>
+                </div>
+                <div class="analytics-controls">
+                    <select id="correlationStation" aria-label="Correlation station">
+                        <option value="">All stations</option>
+                        <option value="Bapuji Nagar">Bapuji Nagar</option>
+                        <option value="BTM Layout">BTM Layout</option>
+                        <option value="Hombegowda Nagar">Hombegowda Nagar</option>
+                        <option value="Peenya">Peenya</option>
+                    </select>
+                    <select id="correlationVariable" aria-label="Weather variable">
+                        <option value="temperature_mean">Temperature</option>
+                        <option value="humidity_mean">Humidity</option>
+                        <option value="wind_speed_mean">Wind speed</option>
+                        <option value="precipitation_total">Precipitation</option>
+                        <option value="surface_pressure_mean">Surface pressure</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="correlation-summary">
+                <div>
+                    <span>PEARSON CORRELATION</span>
+                    <strong id="correlationValue">--</strong>
+                </div>
+                <p id="correlationDescription">Select a variable to explore its relationship with PM2.5.</p>
+            </div>
+
+            <div class="analytics-chart-container scatter-container">
+                <canvas id="correlationChart"></canvas>
+                <div id="correlationEmpty" class="chart-empty">Loading weather relationships...</div>
+            </div>
+            <div class="analytics-footnote" id="correlationNote">
+                Correlation indicates association, not causation.
+            </div>
+        </article>
+
+        <article class="panel analytics-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">10 / DATA QUALITY & COVERAGE</span>
+                    <h2>Know the data behind the insight.</h2>
+                    <p>Historical coverage for each monitoring station.</p>
+                </div>
+                <div class="analytics-download">
+                    <i class="fa-solid fa-download"></i>
+                    <button id="downloadCsv" type="button">EXPORT CSV</button>
+                </div>
+            </div>
+
+            <div id="coverageGrid" class="coverage-grid">
+                <div class="coverage-message">Loading station coverage...</div>
+            </div>
+
+            <div class="analytics-footnote" id="coverageNote">
+                Coverage measures calendar-day availability between each station's first and last observation.
+            </div>
+        </article>
+
+        <div class="analytics-disclaimer">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>All analytics are based on historical records. Weather correlations do not establish causation, and this platform is not connected to live air-quality sensors.</span>
+        </div>
+    `;
+
+    about.parentNode.insertBefore(section, about);
+
+    $("comparisonRange").addEventListener("change", loadComparison);
+    $("correlationStation").addEventListener("change", loadCorrelation);
+    $("correlationVariable").addEventListener("change", updateCorrelationChart);
+    $("downloadCsv").addEventListener("click", downloadHistoryCsv);
+}
+
+// --------------------------------------------------
+// HISTORY CHART
+// --------------------------------------------------
+
+function renderHistoryChart(labels, values) {
+    if (!labels?.length || !values?.length) {
+        if (historyChart) {
+            historyChart.destroy();
+            historyChart = null;
+        }
+        chartEmpty("historyEmpty", "No historical readings available for this period.");
+        return;
+    }
+
+    const canvas = $("historyChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        chartEmpty("historyEmpty", "Chart library could not be loaded.");
+        return;
+    }
+
+    chartReady("historyEmpty");
+
+    if (historyChart) historyChart.destroy();
+
+    const context = canvas.getContext("2d");
+    const gradient = context.createLinearGradient(0, 0, 0, 260);
+
+    gradient.addColorStop(0, "rgba(200, 241, 105, 0.25)");
+    gradient.addColorStop(1, "rgba(200, 241, 105, 0.005)");
+
+    historyChart = new Chart(canvas, {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{
+                label: "PM2.5 concentration",
+                data: values,
+                borderColor: "#c8f169",
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.36,
+                borderWidth: 2.5,
+                pointRadius: labels.length > 90 ? 0 : 2,
+                pointHoverRadius: 5,
+                pointBackgroundColor: "#c8f169",
+                pointBorderColor: "#17221a",
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            ...baseChartOptions(),
+            plugins: {
+                ...baseChartOptions().plugins,
+                legend: { display: false },
+                tooltip: {
+                    ...baseChartOptions().plugins.tooltip,
+                    callbacks: {
+                        label: context =>
+                            ` PM2.5: ${number(context.parsed.y, 2)} µg/m³`
+                    }
+                }
+            }
+        }
+    });
+}
+
+async function loadHistory() {
+    const days = $("historyRange")?.value || 30;
+
+    try {
+        const data = await api(
+            `/api/history?station=${encodeURIComponent(selectedStation)}&days=${days}`
+        );
+
+        renderHistoryChart(data.labels, data.values);
+
+        const footer = document.querySelector(".chart-footer span:last-child");
+        if (footer) {
+            footer.textContent = `${data.record_count ?? data.values.length} OBSERVATIONS`;
+        }
+    } catch (error) {
+        console.error("History error:", error);
+        chartEmpty("historyEmpty", error.message);
+    }
+}
+
+// --------------------------------------------------
+// DASHBOARD FORECAST
+// --------------------------------------------------
+
+async function loadDashboard() {
+    try {
+        const data = await api(
+            `/api/dashboard?station=${encodeURIComponent(selectedStation)}`
+        );
+
+        setText("currentPm", number(data.current_pm25));
+        setText("forecastPm", number(data.predicted_pm25));
+        setText("temperature", number(data.temperature));
+        setText("humidity", number(data.humidity));
+
+        setText("predictionNumber", number(data.predicted_pm25));
+        setText("predictionLower", number(data.prediction_lower));
+        setText("predictionUpper", number(data.prediction_upper));
+        setText("riskStatus", data.risk_status || "Not available");
+        setText("forecastDate", formatDate(data.target_date));
+        setText(
+            "forecastNote",
+            data.forecast_note || "Forecast based on the latest available historical observation."
+        );
+
+        setText("weatherTemp", number(data.temperature) + " °C");
+        setText("weatherHumidity", number(data.humidity) + " %");
+        setText("windSpeed", number(data.wind_speed) + " km/h");
+        setText("precipitation", number(data.precipitation) + " mm");
+
+        const forecastIntro = document.querySelector(".forecast-intro");
+        if (forecastIntro) {
+            forecastIntro.textContent =
+                `Forecast input observation: ${formatDate(data.data_date)}. ` +
+                "This is a next-day baseline estimate, not a live forecast.";
+        }
+
+        updateStationSelection();
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+        setText("forecastNote", "Forecast data could not be loaded.");
+    }
+}
+
+// --------------------------------------------------
+// MODEL METRICS
+// --------------------------------------------------
+
+async function loadModelMetrics() {
+    try {
+        const data = await api("/api/model-metrics");
+        const baseline = data.baseline || {};
+
+        setText("modelMae", number(baseline.MAE, 2));
+        setText("modelRmse", number(baseline.RMSE, 2));
+        setText("modelR2", number(baseline.R2, 3));
+        setText("modelExplanation", data.reason || "Metrics from the untouched test dataset.");
+
+    } catch (error) {
+        console.error("Model metrics error:", error);
+        setText("modelExplanation", "Model evaluation metrics could not be loaded.");
+    }
+}
+
+// --------------------------------------------------
+// STATION CARDS AND LATEST OBSERVATIONS
+// --------------------------------------------------
+
+function updateStationSelection() {
+    document.querySelectorAll(".station-card").forEach(card => {
+        card.classList.toggle(
+            "selected",
+            card.dataset.station === selectedStation
+        );
+    });
+
+    document.querySelectorAll(".map-pin").forEach(pin => {
+        pin.classList.toggle(
+            "selected",
+            pin.dataset.station === selectedStation
+        );
+    });
+}
+
+function createStationCards() {
+    const grid = $("stationGrid");
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    stations.forEach(station => {
+        const card = document.createElement("article");
+        card.className = "station-card";
+        card.dataset.station = station;
+
+        const icon = document.createElement("div");
+        icon.className = "station-card-icon";
+        icon.innerHTML = '<i class="fa-solid fa-location-dot"></i>';
+
+        const heading = document.createElement("h3");
+        heading.textContent = station;
+
+        const description = document.createElement("p");
+        description.textContent = "Retrieving latest observation...";
+
+        card.append(icon, heading, description);
+        card.addEventListener("click", () => selectStation(station));
+        grid.appendChild(card);
+    });
+
+    updateStationSelection();
+}
+
+async function loadStationOverview() {
+    try {
+        const data = await api("/api/stations");
+
+        data.stations.forEach(item => {
+            const card = [...document.querySelectorAll(".station-card")]
+                .find(element => element.dataset.station === item.station);
+
+            if (!card) return;
+
+            const description = card.querySelector("p");
+            if (description) {
+                description.textContent =
+                    `${number(item.pm25)} µg/m³ · ${formatDate(item.latest_date)} · ${item.category || "Recorded"}`;
+            }
+        });
+
+        const selected = data.stations.find(
+            item => item.station === selectedStation
+        );
+
+        if (selected) {
+            setText("todayDate", new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            }));
+            setText("latestObservationDate", formatDate(selected.latest_date));
+        }
+
+        updateStationSelection();
+
+    } catch (error) {
+        console.error("Station overview error:", error);
+        document.querySelectorAll(".station-card p").forEach(item => {
+            item.textContent = "Station observations unavailable";
+        });
+    }
+}
+
+function selectStation(station) {
+    if (!stations.includes(station)) return;
+
+    selectedStation = station;
+
+    if ($("stationSelect")) $("stationSelect").value = station;
+
+    updateStationSelection();
+
+    loadDashboard();
+    loadHistory();
+}
+
+function setupMapPins() {
+    const pinStations = {
+        "pin-bapuji": "Bapuji Nagar",
+        "pin-btm": "BTM Layout",
+        "pin-hombe": "Hombegowda Nagar",
+        "pin-peenya": "Peenya"
+    };
+
+    Object.entries(pinStations).forEach(([className, station]) => {
+        const pin = document.querySelector(`.${className}`);
+
+        if (pin) {
+            pin.dataset.station = station;
+            pin.title = `View ${station}`;
+            pin.setAttribute("role", "button");
+            pin.setAttribute("tabindex", "0");
+
+            pin.addEventListener("click", () => selectStation(station));
+            pin.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectStation(station);
+                }
+            });
+        }
+    });
+}
+
+// --------------------------------------------------
+// ANALYTICS OVERVIEW
+// --------------------------------------------------
+
+async function loadAnalyticsOverview() {
+    try {
+        const data = await api("/api/analytics/overview");
+        const dataset = data.dataset || {};
+        const stats = data.pollution_statistics || {};
+
+        setText("analyticsRecords", Number(dataset.pollution_records || 0).toLocaleString("en-IN"));
+        setText("analyticsStations", dataset.station_count ?? "--");
+        setText("analyticsMean", number(stats.mean_pm25));
+        setText("analyticsLatest", formatDate(dataset.latest_pollution_date));
+
+    } catch (error) {
+        console.error("Analytics overview error:", error);
+        ["analyticsRecords", "analyticsStations", "analyticsMean", "analyticsLatest"]
+            .forEach(id => setText(id, "Unavailable"));
+    }
+}
+
+// --------------------------------------------------
+// STATION COMPARISON CHART
+// --------------------------------------------------
+
+async function loadComparison() {
+    const days = $("comparisonRange")?.value || 30;
+
+    chartEmpty("comparisonEmpty", "Loading station comparison...");
+
+    try {
+        const data = await api(`/api/compare?days=${days}`);
+        const stationData = data.stations || [];
+
+        if (!stationData.length) {
+            chartEmpty("comparisonEmpty", "No station comparison data available.");
+            return;
+        }
+
+        const allLabels = [...new Set(
+            stationData.flatMap(item => item.labels || [])
+        )].sort();
+
+        if (!allLabels.length) {
+            chartEmpty("comparisonEmpty", "No observations found in this period.");
+            return;
+        }
+
+        const datasets = stationData.map((item, index) => {
+            const valueMap = new Map(
+                (item.labels || []).map((date, i) => [date, item.values[i]])
+            );
+
+            return {
+                label: item.station,
+                data: allLabels.map(date => valueMap.has(date) ? valueMap.get(date) : null),
+                borderColor: chartColors[index % chartColors.length],
+                backgroundColor: chartColors[index % chartColors.length],
+                borderWidth: 2,
+                tension: 0.3,
+                spanGaps: false,
+                pointRadius: allLabels.length > 90 ? 0 : 2,
+                pointHoverRadius: 5
+            };
+        });
+
+        if (comparisonChart) comparisonChart.destroy();
+
+        chartReady("comparisonEmpty");
+
+        const canvas = $("comparisonChart");
+
+        comparisonChart = new Chart(canvas, {
+            type: "line",
+            data: { labels: allLabels, datasets },
+            options: {
+                ...baseChartOptions(),
+                plugins: {
+                    ...baseChartOptions().plugins,
+                    tooltip: {
+                        ...baseChartOptions().plugins.tooltip,
+                        callbacks: {
+                            label: context =>
+                                `${context.dataset.label}: ${number(context.parsed.y, 2)} µg/m³`
+                        }
+                    }
+                }
+            }
+        });
+
+        setText("comparisonNote", data.note || "Station comparison uses actual historical observations.");
+
+    } catch (error) {
+        console.error("Comparison error:", error);
+        chartEmpty("comparisonEmpty", error.message);
+    }
+}
+
+// --------------------------------------------------
+// WEATHER CORRELATION CHART
+// --------------------------------------------------
+
+let correlationData = null;
+
+const weatherLabels = {
+    temperature_mean: "Temperature (°C)",
+    humidity_mean: "Relative humidity (%)",
+    wind_speed_mean: "Wind speed (km/h)",
+    precipitation_total: "Precipitation (mm)",
+    surface_pressure_mean: "Surface pressure (hPa)"
+};
+
+async function loadCorrelation() {
+    const station = $("correlationStation")?.value || "";
+    const query = station
+        ? `?station=${encodeURIComponent(station)}`
+        : "";
+
+    chartEmpty("correlationEmpty", "Calculating weather relationships...");
+
+    try {
+        correlationData = await api(`/api/weather-correlation${query}`);
+        updateCorrelationChart();
+
+        setText(
+            "correlationNote",
+            correlationData.note || "Correlation represents association, not causation."
+        );
+
+    } catch (error) {
+        console.error("Correlation error:", error);
+        chartEmpty("correlationEmpty", error.message);
+        setText("correlationValue", "--");
+    }
+}
+
+function updateCorrelationChart() {
+    if (!correlationData) return;
+
+    const variable = $("correlationVariable")?.value || "temperature_mean";
+    const points = correlationData.points || [];
+
+    const validPoints = points
+        .filter(point =>
+            point[variable] !== null &&
+            point[variable] !== undefined &&
+            point.pm25 !== null &&
+            point.pm25 !== undefined
+        )
+        .map(point => ({
+            x: Number(point[variable]),
+            y: Number(point.pm25),
+            date: point.date,
+            station: point.station
+        }))
+        .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+
+    const correlation = correlationData.correlations?.[variable];
+
+    setText("correlationValue", number(correlation, 3));
+
+    let description = "Correlation could not be calculated for this variable.";
+
+    if (correlation !== null && correlation !== undefined) {
+        const strength = Math.abs(Number(correlation));
+
+        const level = strength < 0.2
+            ? "very weak"
+            : strength < 0.4
+                ? "weak"
+                : strength < 0.7
+                    ? "moderate"
+                    : "strong";
+
+        const direction = Number(correlation) > 0
+            ? "positive"
+            : Number(correlation) < 0
+                ? "negative"
+                : "near-zero";
+
+        description =
+            `A ${level} ${direction} linear association was observed in the matched historical records.`;
+    }
+
+    setText("correlationDescription", description);
+
+    if (!validPoints.length) {
+        if (correlationChart) {
+            correlationChart.destroy();
+            correlationChart = null;
+        }
+        chartEmpty("correlationEmpty", "No matching weather and pollution records.");
+        return;
+    }
+
+    if (correlationChart) correlationChart.destroy();
+
+    chartReady("correlationEmpty");
+
+    correlationChart = new Chart($("correlationChart"), {
+        type: "scatter",
+        data: {
+            datasets: [{
+                label: "Daily observations",
+                data: validPoints,
+                backgroundColor: "rgba(200,241,105,.65)",
+                borderColor: "#c8f169",
+                pointRadius: 3,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            ...baseChartOptions(),
+            interaction: { mode: "nearest", intersect: true },
+            plugins: {
+                ...baseChartOptions().plugins,
+                legend: { display: false },
+                tooltip: {
+                    ...baseChartOptions().plugins.tooltip,
+                    callbacks: {
+                        label: context => {
+                            const point = context.raw;
+                            return [
+                                `${weatherLabels[variable]}: ${number(point.x, 2)}`,
+                                `PM2.5: ${number(point.y, 2)} µg/m³`,
+                                `Date: ${formatDate(point.date)}`,
+                                `Station: ${point.station}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: weatherLabels[variable],
+                        color: "#a9b6a6"
+                    },
+                    grid: { color: "rgba(220,235,215,.07)" },
+                    ticks: { color: "#879587" }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: "PM2.5 (µg/m³)",
+                        color: "#a9b6a6"
+                    },
+                    beginAtZero: true,
+                    grid: { color: "rgba(220,235,215,.07)" },
+                    ticks: { color: "#879587" }
+                }
+            }
+        }
+    });
+}
+
+// --------------------------------------------------
+// STATION COVERAGE
+// --------------------------------------------------
+
+async function loadCoverage() {
+    const grid = $("coverageGrid");
+    if (!grid) return;
+
+    try {
+        const data = await api("/api/coverage");
+
+        grid.innerHTML = "";
+
+        (data.stations || []).forEach(station => {
+            const card = document.createElement("article");
+            card.className = "coverage-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = station.station;
+
+            const percentage = document.createElement("strong");
+            percentage.textContent =
+                station.coverage_percent === null
+                    ? "--"
+                    : `${number(station.coverage_percent)}%`;
+
+            const progress = document.createElement("div");
+            progress.className = "coverage-track";
+
+            const fill = document.createElement("span");
+            fill.style.width =
+                `${Math.min(100, Math.max(0, Number(station.coverage_percent) || 0))}%`;
+
+            progress.appendChild(fill);
+
+            const dates = document.createElement("p");
+            dates.textContent =
+                `${formatDate(station.first_date)} — ${formatDate(station.latest_date)}`;
+
+            const records = document.createElement("small");
+            records.textContent =
+                `${Number(station.actual_records).toLocaleString("en-IN")} observed days · ${Number(station.missing_calendar_days).toLocaleString("en-IN")} missing calendar days`;
+
+            card.append(heading, percentage, progress, dates, records);
+            grid.appendChild(card);
+        });
+
+        setText("coverageNote", data.note || "Calendar-day coverage summary.");
+
+    } catch (error) {
+        console.error("Coverage error:", error);
+        grid.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "coverage-message";
+        message.textContent = error.message;
+        grid.appendChild(message);
+    }
+}
+
+// --------------------------------------------------
+// CSV EXPORT
+// --------------------------------------------------
+
+function downloadHistoryCsv() {
+    const days = $("historyRange")?.value || 365;
+
+    const url =
+        `/api/export/history.csv?station=${encodeURIComponent(selectedStation)}&days=${days}`;
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
+
+// --------------------------------------------------
+// NAVIGATION
+// --------------------------------------------------
+
+function setupNavigation() {
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", () => {
+            document.querySelectorAll(".nav-link").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            link.classList.add("active");
+        });
+    });
+}
+
+// --------------------------------------------------
+// INITIALIZATION
+// --------------------------------------------------
+
+function initializeDashboard() {
+    createAnalyticsSection();
+    createStationCards();
+    setupMapPins();
+    setupNavigation();
+
+    $("stationSelect")?.addEventListener("change", event => {
+        selectStation(event.target.value);
+    });
+
+    $("historyRange")?.addEventListener("change", loadHistory);
+
+    loadDashboard();
+    loadHistory();
+    loadModelMetrics();
+    loadStationOverview();
+
+    loadAnalyticsOverview();
+    loadComparison();
+    loadCorrelation();
+    loadCoverage();
+}
+
+function selectStation(station) {
+    if (!stations.includes(station)) return;
+
+    selectedStation = station;
+
+    if ($("stationSelect")) {
+        $("stationSelect").value = station;
+    }
+
+    updateStationSelection();
+
+    loadDashboard();
+    loadHistory();
+}
+
+function updateCurrentDate() {
+    setText("todayDate", new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    }));
+}
+document.addEventListener("DOMContentLoaded", () => {
+    initializeDashboard();
+    updateCurrentDate();
+    setInterval(updateCurrentDate, 60000);
+});
+
+

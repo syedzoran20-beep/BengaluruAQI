@@ -1,0 +1,479 @@
+﻿:root {
+    --bg: #080d1b;
+    --bg-soft: #0d1426;
+    --panel: #111c35;
+    --panel-2: #172440;
+    --line: rgba(151, 174, 225, .13);
+    --text: #edf2ff;
+    --muted: #929fbd;
+    --lime: #367bfa;
+    --green: #9365f5;
+    --orange: #f5a65b;
+    --red: #ff6b83;
+    --font: "DM Sans", sans-serif;
+    --display: "Space Grotesk", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--bg) !important;
+    color: var(--text);
+}
+
+.app-shell { background: var(--bg) !important; }
+
+.sidebar {
+    background: #0a1122 !important;
+    border-right: 1px solid var(--line) !important;
+}
+
+.brand-icon {
+    background: linear-gradient(135deg, #367bfa, #9365f5) !important;
+    box-shadow: 0 0 25px rgba(91, 112, 255, .3);
+}
+
+.nav-link {
+    border-radius: 10px;
+    transition: .2s ease;
+}
+
+.nav-link:hover {
+    background: rgba(75, 119, 235, .12) !important;
+    color: #a9c6ff !important;
+}
+
+.nav-link.active {
+    background: linear-gradient(100deg, rgba(54,123,250,.2), rgba(147,101,245,.12)) !important;
+    color: #a9c6ff !important;
+    border: 1px solid rgba(103,145,255,.18);
+}
+
+.main-content { background: var(--bg) !important; }
+
+.topbar {
+    background: rgba(8,13,27,.88) !important;
+    border-bottom: 1px solid var(--line) !important;
+    backdrop-filter: blur(18px);
+}
+
+.hero-panel {
+    border: 1px solid rgba(119,151,255,.22) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 18px 55px rgba(0,0,0,.25);
+}
+
+.hero-panel::before {
+    background: linear-gradient(110deg, rgba(8,13,27,.94), rgba(13,24,49,.72), rgba(54,65,130,.25)) !important;
+}
+
+.hero-kicker, .section-kicker {
+    color: #9b8aff !important;
+    letter-spacing: 2px;
+}
+
+button, .hero-actions a {
+    transition: .2s ease;
+}
+
+button:hover, .hero-actions a:hover {
+    transform: translateY(-2px);
+}
+
+.metric-card, .panel, .station-card, .weather-panel,
+.performance-panel, .about-panel, .analytics-panel,
+.coverage-card, .analytics-stat {
+    background: linear-gradient(145deg, #131f39, #0e182d) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 17px !important;
+    box-shadow: 0 12px 35px rgba(0,0,0,.14);
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+
+.metric-card:hover, .station-card:hover, .panel:hover {
+    border-color: rgba(105,145,255,.35) !important;
+    box-shadow: 0 12px 35px rgba(44,87,190,.12);
+}
+
+.metric-value, .forecast-number, .analytics-stat strong {
+    color: #a9c6ff !important;
+}
+
+.metric-icon {
+    background: rgba(54,123,250,.14) !important;
+    color: #83adff !important;
+}
+
+.metric-accent, .metric-progress {
+    background: linear-gradient(90deg, #367bfa, #9365f5) !important;
+}
+
+.section-heading, .panel-heading {
+    color: var(--text) !important;
+}
+
+.section-note, .metric-bottom, .forecast-caption,
+.model-note, .about-copy, .page-footer {
+    color: var(--muted) !important;
+}
+
+.forecast-panel {
+    background: linear-gradient(135deg, #172b50, #251d49) !important;
+    border: 1px solid rgba(147,101,245,.28) !important;
+    border-radius: 20px !important;
+}
+
+.forecast-status {
+    background: rgba(147,101,245,.16) !important;
+    color: #c5b4ff !important;
+}
+
+.chart-container, .analytics-chart-container,
+.scatter-container {
+    background: rgba(8,14,29,.35);
+    border-radius: 14px;
+}
+
+.station-card.selected {
+    border-color: #7d8dff !important;
+    box-shadow: 0 0 22px rgba(93,111,255,.16);
+}
+
+.map-pin {
+    background: #9365f5 !important;
+    box-shadow: 0 0 15px rgba(147,101,245,.6);
+}
+
+.sidebar-city-card {
+    background: linear-gradient(135deg, #172b50, #211b43) !important;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+}
+
+input, select, textarea {
+    background: #0d172b !important;
+    color: var(--text) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px !important;
+}
+
+::selection { background: #536df5; color: white; }
+
+* { scrollbar-color: #34466f #080d1b; }
+
+/* --------------------------------------------------
+   LIVE FORECAST METADATA
+-------------------------------------------------- */
+
+.forecast-live-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(147, 101, 245, .22);
+    border-radius: 12px;
+    background: rgba(147, 101, 245, .07);
+}
+
+.forecast-live-meta span {
+    color: #929fbd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.forecast-live-meta strong {
+    color: #b7a5ff;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+
+/* ==================================================
+   FINAL DASHBOARD POLISH — MIDNIGHT / ELECTRIC VIOLET
+================================================== */
+
+:root {
+    color-scheme: dark;
+    --bg: #080d1b;
+    --bg-soft: #0d1426;
+    --panel: #111c35;
+    --panel-2: #172440;
+    --line: rgba(151,174,225,.13);
+    --text: #edf2ff;
+    --muted: #929fbd;
+    --lime: #367bfa;
+    --green: #9365f5;
+    --orange: #f5a65b;
+    --red: #ff6b83;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 80% 0%, rgba(54,123,250,.07), transparent 38%),
+        #080d1b !important;
+}
+
+.sidebar {
+    background: rgba(10,17,34,.97) !important;
+    backdrop-filter: blur(18px);
+}
+
+.brand-copy strong {
+    color: #edf2ff !important;
+    letter-spacing: 1.5px;
+}
+
+.brand-copy strong span {
+    color: #9b8aff !important;
+}
+
+.topbar {
+    min-height: 76px;
+}
+
+.topbar-overline {
+    color: #9b8aff !important;
+}
+
+.data-indicator {
+    color: #b7a5ff !important;
+    border-color: rgba(147,101,245,.2) !important;
+}
+
+.live-indicator {
+    background: #9365f5 !important;
+    box-shadow: 0 0 10px rgba(147,101,245,.65) !important;
+}
+
+.hero-panel {
+    overflow: hidden;
+    background-image:
+        linear-gradient(
+            100deg,
+            rgba(8,13,27,.97) 0%,
+            rgba(13,20,38,.88) 45%,
+            rgba(35,35,79,.40) 100%
+        ),
+        url("/assets/bengaluru-air-hero.jpg") !important;
+    border: 1px solid rgba(147,101,245,.23) !important;
+}
+
+.hero-panel::before {
+    background: linear-gradient(
+        110deg,
+        rgba(8,13,27,.55),
+        rgba(54,123,250,.08),
+        rgba(147,101,245,.13)
+    ) !important;
+}
+
+.hero-kicker-dot {
+    background: #9365f5 !important;
+    box-shadow: 0 0 12px rgba(147,101,245,.8) !important;
+}
+
+.hero-content h1 span,
+.about-copy h2 span {
+    color: #b7a5ff !important;
+}
+
+.primary-action {
+    background: linear-gradient(110deg,#367bfa,#7659df) !important;
+    box-shadow: 0 8px 24px rgba(54,123,250,.2);
+}
+
+.secondary-action {
+    border-color: rgba(183,165,255,.35) !important;
+}
+
+.metric-card,
+.panel,
+.station-card,
+.about-panel {
+    backdrop-filter: blur(12px);
+}
+
+.metric-card::after {
+    background: linear-gradient(90deg,#367bfa,#9365f5) !important;
+}
+
+#latestObservationDate {
+    color: #b7a5ff !important;
+    font-weight: 700;
+}
+
+.metric-progress span {
+    background: linear-gradient(90deg,#367bfa,#9365f5) !important;
+}
+
+.forecast-number strong {
+    color: #c5b4ff !important;
+    text-shadow: 0 0 30px rgba(147,101,245,.18);
+}
+
+.forecast-live-meta {
+    flex-wrap: wrap;
+}
+
+.forecast-method,
+.model-note {
+    line-height: 1.7;
+}
+
+.station-card.selected,
+.station-card:hover {
+    border-color: rgba(147,101,245,.55) !important;
+}
+
+.map-pin {
+    background: #9365f5 !important;
+}
+
+.map-pin span {
+    box-shadow: 0 0 16px rgba(147,101,245,.7) !important;
+}
+
+.chart-container,
+.analytics-chart-container,
+.scatter-container {
+    min-width: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+    outline: 2px solid #9b8aff;
+    outline-offset: 3px;
+}
+
+.nav-link,
+.metric-card,
+.panel,
+.station-card,
+.primary-action,
+.secondary-action {
+    transition:
+        transform .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease,
+        background-color .22s ease;
+}
+
+@media (min-width: 1500px) {
+    .page-content {
+        max-width: 1720px;
+        padding-left: 58px;
+        padding-right: 58px;
+    }
+}
+
+@media (max-width: 900px) {
+    .topbar {
+        gap: 12px;
+    }
+
+    .topbar-right {
+        gap: 10px;
+    }
+
+    .hero-panel {
+        background-position: 58% center !important;
+    }
+
+    .forecast-panel {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 12px 14px;
+    }
+
+    .topbar-overline {
+        font-size: 8px;
+    }
+
+    .topbar-title strong {
+        font-size: 13px;
+    }
+
+    .topbar-right {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .data-indicator {
+        font-size: 8px;
+    }
+
+    .top-date {
+        font-size: 10px;
+    }
+
+    .hero-panel {
+        min-height: 390px;
+        background-position: 58% center !important;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(30px,8vw,43px);
+    }
+
+    .hero-content p {
+        max-width: 100%;
+    }
+
+    .hero-actions {
+        flex-wrap: wrap;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .metric-card {
+        min-width: 0;
+        padding: 14px;
+    }
+
+    .metric-value strong {
+        font-size: 28px;
+    }
+
+    .forecast-live-meta strong {
+        font-size: 10px;
+    }
+
+    .prediction-details {
+        gap: 10px;
+    }
+
+    .prediction-details > div {
+        min-width: 0;
+    }
+
+    .prediction-details span {
+        font-size: 8px;
+    }
+
+    .page-footer {
+        line-height: 1.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
