@@ -1,10 +1,11 @@
 {
     "project": "Bengaluru Air Quality Forecasting",
     "target": "Next-day PM2.5",
-    "created_at": "2026-11-14T00:39:55",
-    "dataset_records": 9123,
+    "created_at": "2026-12-02T00:19:10",
+    "dataset_records": 12525,
     "unique_dates": 3022,
     "features": [
+        "pm25",
         "temperature_mean",
         "humidity_mean",
         "wind_speed_mean",
@@ -20,8 +21,8 @@
     ],
     "split": {
         "training": 6264,
-        "validation": 1333,
-        "testing": 1526,
+        "validation": 2673,
+        "testing": 3588,
         "training_start": "2017-01-15",
         "training_end": "2023-06-27",
         "validation_start": "2023-06-28",
@@ -31,52 +32,160 @@
     },
     "validation_results": {
         "Linear Regression": {
-            "MAE": 15.955,
-            "RMSE": 21.29,
-            "R2": 0.5389
+            "MAE": 11.061,
+            "RMSE": 22.468,
+            "R2": 0.4953
         },
         "Random Forest": {
-            "MAE": 15.257,
-            "RMSE": 20.697,
-            "R2": 0.5642
+            "MAE": 10.783,
+            "RMSE": 21.568,
+            "R2": 0.5349
         },
         "HistGradientBoosting": {
-            "MAE": 14.401,
-            "RMSE": 20.102,
-            "R2": 0.5889
+            "MAE": 10.488,
+            "RMSE": 21.499,
+            "R2": 0.5379
+        },
+        "Persistence Baseline": {
+            "MAE": 7.572,
+            "RMSE": 23.905,
+            "R2": 0.4286
         }
     },
     "selected_model": "HistGradientBoosting",
+    "selected_forecasting_method": "Persistence Baseline",
+    "baseline_validation_results": {
+        "MAE": 7.572,
+        "RMSE": 23.905,
+        "R2": 0.4286
+    },
     "baseline_test_results": {
-        "MAE": 4.594,
-        "RMSE": 7.086,
-        "R2": 0.7159
+        "MAE": 5.353,
+        "RMSE": 8.825,
+        "R2": 0.7039
+    },
+    "ml_test_results": {
+        "MAE": 7.065,
+        "RMSE": 10.166,
+        "R2": 0.607
     },
     "test_results": {
-        "MAE": 9.171,
-        "RMSE": 13.23,
-        "R2": 0.0098
+        "MAE": 5.353,
+        "RMSE": 8.825,
+        "R2": 0.7039
     },
     "station_test_results": {
         "BTM Layout": {
-            "MAE": 6.767,
-            "RMSE": 9.793,
-            "R2": 0.2896
+            "MAE": 2.89,
+            "RMSE": 5.181,
+            "R2": 0.8012
         },
         "Bapuji Nagar": {
-            "MAE": 14.2,
-            "RMSE": 18.666,
-            "R2": -0.7123
+            "MAE": 7.075,
+            "RMSE": 9.444,
+            "R2": 0.5617
+        },
+        "Hebbal, Bengaluru - KSPCB": {
+            "MAE": 7.281,
+            "RMSE": 11.06,
+            "R2": 0.7365
         },
         "Hombegowda Nagar": {
-            "MAE": 8.85,
-            "RMSE": 12.975,
-            "R2": 0.2133
+            "MAE": 5.353,
+            "RMSE": 7.96,
+            "R2": 0.7039
+        },
+        "Jayanagar 5th Block, Bengaluru - KSPCB": {
+            "MAE": 7.28,
+            "RMSE": 10.542,
+            "R2": 0.6591
+        },
+        "Jigani, Bengaluru - KSPCB": {
+            "MAE": 7.239,
+            "RMSE": 12.847,
+            "R2": 0.5378
+        },
+        "Kasturi Nagar, Bengaluru - KSPCB": {
+            "MAE": 1.986,
+            "RMSE": 5.327,
+            "R2": 0.5235
         },
         "Peenya": {
-            "MAE": 7.395,
-            "RMSE": 10.224,
-            "R2": 0.0799
+            "MAE": 3.318,
+            "RMSE": 4.977,
+            "R2": 0.7819
+        },
+        "RVCE-Mailasandra, Bengaluru - KSPCB": {
+            "MAE": 3.724,
+            "RMSE": 7.999,
+            "R2": 0.716
+        },
+        "Shivapura_Peenya, Bengaluru - KSPCB": {
+            "MAE": 5.161,
+            "RMSE": 8.002,
+            "R2": 0.6969
+        },
+        "Silk Board, Bengaluru - KSPCB": {
+            "MAE": 6.843,
+            "RMSE": 9.736,
+            "R2": 0.6078
+        }
+    },
+    "ml_station_test_results": {
+        "BTM Layout": {
+            "MAE": 4.454,
+            "RMSE": 6.865,
+            "R2": 0.6509
+        },
+        "Bapuji Nagar": {
+            "MAE": 8.736,
+            "RMSE": 11.029,
+            "R2": 0.4022
+        },
+        "Hebbal, Bengaluru - KSPCB": {
+            "MAE": 8.779,
+            "RMSE": 11.942,
+            "R2": 0.6928
+        },
+        "Hombegowda Nagar": {
+            "MAE": 6.59,
+            "RMSE": 9.443,
+            "R2": 0.5833
+        },
+        "Jayanagar 5th Block, Bengaluru - KSPCB": {
+            "MAE": 8.008,
+            "RMSE": 11.255,
+            "R2": 0.6115
+        },
+        "Jigani, Bengaluru - KSPCB": {
+            "MAE": 7.973,
+            "RMSE": 12.393,
+            "R2": 0.57
+        },
+        "Kasturi Nagar, Bengaluru - KSPCB": {
+            "MAE": 5.106,
+            "RMSE": 7.861,
+            "R2": -0.0377
+        },
+        "Peenya": {
+            "MAE": 5.034,
+            "RMSE": 7.016,
+            "R2": 0.5668
+        },
+        "RVCE-Mailasandra, Bengaluru - KSPCB": {
+            "MAE": 6.677,
+            "RMSE": 9.478,
+            "R2": 0.6013
+        },
+        "Shivapura_Peenya, Bengaluru - KSPCB": {
+            "MAE": 6.335,
+            "RMSE": 8.465,
+            "R2": 0.6609
+        },
+        "Silk Board, Bengaluru - KSPCB": {
+            "MAE": 10.121,
+            "RMSE": 13.561,
+            "R2": 0.239
         }
     },
     "model_path": "models/best_pm25_model.joblib"

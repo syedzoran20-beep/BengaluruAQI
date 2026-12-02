@@ -295,6 +295,95 @@ def load_pollution():
         print("Combined unique days:", len(combined))
         print("Duplicate dates resolved:", duplicate_dates)
 
+
+    # ========================================================
+    # LOAD ADDITIONAL GREATER BENGALURU STATIONS
+    # ========================================================
+
+    extra_path = (
+        PROCESSED_DIR / "greater_bengaluru_daily_pm25.csv"
+    )
+
+    if extra_path.exists():
+        print("\\nLoading additional Greater Bengaluru stations...")
+
+        extra = pd.read_csv(extra_path)
+
+        required_columns = [
+            "date", "station", "station_key", "pm25",
+            "reading_count", "source",
+            "minimum_pm25", "maximum_pm25"
+        ]
+
+        missing = [
+            col for col in required_columns
+            if col not in extra.columns
+        ]
+
+        if missing:
+            raise ValueError(
+                f"Greater Bengaluru dataset missing columns: {missing}"
+            )
+
+        extra = extra[required_columns].copy()
+        extra["date"] = pd.to_datetime(
+            extra["date"], errors="raise"
+        )
+
+        if extra.duplicated(["station_key", "date"]).any():
+            raise ValueError(
+                "Duplicate station-days found in Greater Bengaluru data."
+            )
+
+        existing = pd.concat(all_frames, ignore_index=True)
+
+        existing_keys = set(zip(
+            existing["station_key"].astype(str),
+            pd.to_datetime(existing["date"]).dt.strftime("%Y-%m-%d")
+        ))
+
+        extra_keys = set(zip(
+            extra["station_key"].astype(str),
+            extra["date"].dt.strftime("%Y-%m-%d")
+        ))
+
+        overlap = existing_keys.intersection(extra_keys)
+
+        if overlap:
+            raise ValueError(
+                f"Found {len(overlap)} overlapping station-days. "
+                "Merge cancelled."
+            )
+
+        for key, group in extra.groupby("station_key"):
+            if key in STATIONS:
+                raise ValueError(
+                    f"Station key already exists in original stations: {key}"
+                )
+
+            all_frames.append(group.copy())
+
+            station_name = str(group["station"].iloc[0])
+
+            station_report[key] = {
+                "station_name": station_name,
+                "historical_usable_days": 0,
+                "new_usable_days": int(len(group)),
+                "combined_unique_days": int(len(group)),
+                "overlapping_dates_resolved": 0,
+                "first_date": str(group["date"].min().date()),
+                "last_date": str(group["date"].max().date()),
+                "days_with_daily_mean_above_300": int(
+                    (group["pm25"] > 300).sum()
+                ),
+            }
+
+            print(
+                f"Added {station_name}: {len(group)} daily records"
+            )
+    else:
+        print("No additional Greater Bengaluru dataset found.")
+
     return pd.concat(all_frames, ignore_index=True), station_report
 
 

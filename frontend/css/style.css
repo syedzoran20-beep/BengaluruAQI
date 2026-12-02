@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     --bg: #101511;
     --bg-soft: #151d17;
     --panel: #19221b;
@@ -258,6 +258,64 @@ button, select { font: inherit; }
 .model-stats b { display: block; color: var(--lime); font: 600 20px var(--display); margin-top: 5px; }
 .model-note { display: flex; gap: 8px; color: #9aa696; font-size: 9px; margin-top: 15px; line-height: 1.6; }
 .model-note i { color: var(--lime); margin-top: 2px; }
+
+.model-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 20px;
+    padding: 13px;
+    border: 1px solid rgba(200,241,105,.2);
+    border-radius: 8px;
+    background: rgba(200,241,105,.045);
+}
+.model-selection > span {
+    color: #91a08e;
+    font-size: 7px;
+    letter-spacing: .8px;
+    font-weight: 700;
+}
+.model-selection > strong {
+    color: var(--lime);
+    font: 600 17px var(--display);
+}
+.model-selection > small {
+    color: #9aa696;
+    font-size: 9px;
+}
+.model-comparison {
+    margin-top: 19px;
+    overflow-x: auto;
+}
+.model-comparison h3 {
+    color: #e8eee4;
+    font: 600 11px var(--display);
+    margin-bottom: 10px;
+}
+.comparison-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    min-width: 250px;
+}
+.comparison-row span {
+    color: #9aa696;
+    font-size: 9px;
+}
+.comparison-row strong {
+    color: #e8eee4;
+    font: 600 11px var(--display);
+}
+.comparison-heading span {
+    color: #91a08e;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
 
 /* ABOUT AND FOOTER */
 .about-panel {
@@ -798,5 +856,616 @@ button, select { font: inherit; }
 .hero-scan,
 .hero-coordinate {
     display: none !important;
+}
+
+
+
+/* Greater Bengaluru: expanded 11-station network */
+.station-grid {
+    max-height: 390px;
+    overflow-y: auto;
+    align-content: start;
+    scrollbar-width: thin;
+}
+
+.map-marker-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+}
+
+.map-pin {
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    white-space: nowrap;
+}
+
+.map-pin.selected {
+    z-index: 20;
+}
+
+.map-pin small {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+}
+
+@media (max-width: 900px) {
+    .station-grid {
+        max-height: 390px;
+    }
+}
+
+@media (max-width: 600px) {
+    .station-grid {
+        max-height: 340px;
+    }
+}
+
+
+/* ==================================================
+   INTERACTIVE GREATER BENGALURU MAP
+   Leaflet + OpenStreetMap / CARTO
+   ================================================== */
+
+.bengaluru-map {
+    width: 100%;
+    height: 390px;
+    margin-top: 12px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #17251d;
+    border: 1px solid rgba(200, 241, 105, 0.12);
+    z-index: 1;
+}
+
+.bengaluru-map .leaflet-container {
+    width: 100%;
+    height: 100%;
+    background: #17251d;
+    font-family: inherit;
+}
+
+.bengaluru-map .leaflet-control-zoom a {
+    background: #192b20;
+    color: #dcebd4;
+    border-color: rgba(200, 241, 105, 0.2);
+}
+
+.bengaluru-map .leaflet-control-zoom a:hover {
+    background: #2b4430;
+    color: #c8f169;
+}
+
+.bengaluru-map .leaflet-control-attribution {
+    background: rgba(9, 17, 12, 0.8);
+    color: #a9b8a5;
+    font-size: 9px;
+}
+
+.bengaluru-map .leaflet-control-attribution a {
+    color: #c8f169;
+}
+
+.bengaluru-map .leaflet-tooltip {
+    background: #17251d;
+    border: 1px solid rgba(200, 241, 105, 0.4);
+    color: #edf5e8;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    font-size: 11px;
+    padding: 6px 9px;
+}
+
+.bengaluru-map .leaflet-tooltip-top:before {
+    border-top-color: #17251d;
+}
+
+@media (max-width: 700px) {
+    .bengaluru-map {
+        height: 330px;
+    }
+}
+
+
+
+/* FIXED GEOGRAPHICAL BENGALURU MAP */
+.station-layout {
+    align-items: stretch;
+    min-width: 0;
+}
+
+.station-map-panel {
+    min-width: 0;
+}
+
+.bengaluru-map {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 440px;
+    min-height: 440px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #e5e9e5;
+    z-index: 1;
+}
+
+.bengaluru-map .leaflet-container {
+    width: 100%;
+    height: 100%;
+    min-height: 440px;
+    background: #e5e9e5;
+    font-family: inherit;
+}
+
+.bengaluru-map .leaflet-control-zoom a {
+    background: #ffffff;
+    color: #183c2b;
+}
+
+.bengaluru-map .leaflet-control-attribution {
+    font-size: 9px;
+}
+
+.bengaluru-map .leaflet-tooltip {
+    border: 1px solid #29965e;
+    border-radius: 5px;
+    color: #183c2b;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 8px;
+}
+
+.map-error {
+    padding: 24px;
+    color: #9b2929;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .station-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bengaluru-map,
+    .bengaluru-map .leaflet-container {
+        height: 350px;
+        min-height: 350px;
+    }
+}
+
+
+/* ADVANCED ATMOSPHERIC CONDITIONS */
+
+.weather-advanced {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.weather-heading h2 {
+    margin-bottom: 5px;
+}
+
+.weather-status-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    color: #9aa696;
+    font-size: 9px;
+}
+
+.weather-status-line span:first-child {
+    color: var(--lime);
+    letter-spacing: .7px;
+    font-weight: 600;
+}
+
+.weather-status-line i {
+    font-size: 7px;
+    margin-right: 5px;
+}
+
+.weather-grid-advanced {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 16px;
+    gap: 10px;
+}
+
+.weather-grid-advanced .weather-item {
+    min-height: 95px;
+    justify-content: center;
+    padding: 15px;
+}
+
+.weather-grid-advanced .weather-item strong {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.weather-grid-advanced .weather-item span {
+    font-size: 9px;
+    letter-spacing: .5px;
+}
+
+.weather-extra-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.weather-extra-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 13px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.weather-extra-grid span {
+    color: #8e9b8c;
+    font-size: 8px;
+    letter-spacing: .6px;
+}
+
+.weather-extra-grid strong {
+    color: #e8eee4;
+    font: 600 15px var(--display);
+}
+
+.weather-chart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    margin-bottom: 12px;
+}
+
+.weather-chart-heading h3 {
+    margin: 5px 0 0;
+    color: #e8eee4;
+    font-size: 15px;
+}
+
+.weather-chart-unit {
+    color: var(--lime);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.weather-chart-container {
+    position: relative;
+    width: 100%;
+    height: 245px;
+    min-width: 0;
+}
+
+.weather-chart-short {
+    height: 190px;
+}
+
+.daily-weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.daily-weather-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+    padding: 15px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+
+.daily-weather-date {
+    color: #9aa696;
+    font-size: 10px;
+}
+
+.daily-weather-condition {
+    color: #e8eee4;
+    font-size: 12px;
+}
+
+.daily-weather-temperatures {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.daily-weather-temperatures span {
+    color: #9aa696;
+    font-size: 14px;
+}
+
+.daily-weather-temperatures strong {
+    color: var(--lime);
+    font-size: 19px;
+}
+
+.daily-weather-rain {
+    color: #9aa696;
+    font-size: 10px;
+}
+
+.weather-source-note {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: #9aa696;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.weather-source-note i {
+    color: var(--lime);
+    margin-top: 2px;
+}
+
+.weather-loading {
+    color: #9aa696;
+    font-size: 11px;
+}
+
+@media (max-width: 700px) {
+    .weather-grid-advanced {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .weather-extra-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-weather-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .weather-chart-container {
+        height: 220px;
+    }
+
+    .weather-chart-short {
+        height: 180px;
+    }
+}
+
+
+
+/* --------------------------------------------------
+   DATA QUALITY INTELLIGENCE
+-------------------------------------------------- */
+
+.quality-panel {
+    margin-top: 22px;
+}
+
+.quality-refresh-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #c8f169;
+    border: 1px solid rgba(200,241,105,.25);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.quality-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.quality-stat {
+    min-width: 0;
+    padding: 17px;
+    border-radius: 11px;
+    background: #202a22;
+    border: 1px solid rgba(220,235,215,.09);
+}
+
+.quality-stat > span {
+    display: block;
+    color: #9eae9d;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.quality-stat strong {
+    display: block;
+    margin: 9px 0 5px;
+    color: #c8f169;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 25px;
+}
+
+.quality-stat small {
+    color: #899789;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.quality-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 18px;
+}
+
+.quality-card {
+    min-width: 0;
+    padding: 19px;
+    border-radius: 12px;
+    background: #202a22;
+    border: 1px solid rgba(220,235,215,.09);
+}
+
+.quality-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.quality-card-heading h3 {
+    margin: 0;
+    color: #e4eee0;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.quality-status {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.status-historical {
+    color: #ffd18a;
+    background: rgba(235,166,75,.13);
+    border: 1px solid rgba(235,166,75,.25);
+}
+
+.status-delayed {
+    color: #f0d58a;
+    background: rgba(220,190,90,.12);
+}
+
+.status-recent {
+    color: #b9e8b2;
+    background: rgba(112,189,120,.13);
+}
+
+.quality-latest {
+    margin: 12px 0 17px;
+    color: #aab6a8;
+    font-size: 11px;
+}
+
+.quality-coverage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #aab6a8;
+    font-size: 11px;
+}
+
+.quality-coverage-row strong {
+    color: #c8f169;
+    font-size: 13px;
+}
+
+.quality-detail {
+    margin: 10px 0 0;
+    color: #9eae9d;
+    font-size: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.quality-sources {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,.13);
+}
+
+.quality-sources strong {
+    margin-bottom: 3px;
+    color: #c8f169;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.quality-sources span {
+    color: #aab6a8;
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.quality-review {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(112,189,120,.07);
+    border: 1px solid rgba(112,189,120,.13);
+}
+
+.quality-review-warning {
+    background: rgba(235,166,75,.07);
+    border-color: rgba(235,166,75,.25);
+}
+
+.quality-review strong {
+    color: #c8f169;
+    font-size: 9px;
+    letter-spacing: .5px;
+    line-height: 1.5;
+}
+
+.quality-review-warning strong {
+    color: #ffd18a;
+}
+
+.quality-review p,
+.quality-example-list {
+    margin: 7px 0 0;
+    color: #aab6a8;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.quality-example-list {
+    padding-left: 17px;
+}
+
+@media (max-width: 850px) {
+    .quality-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .quality-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quality-card {
+        padding: 15px;
+    }
+
+    .quality-refresh-label {
+        display: none;
+    }
 }
 

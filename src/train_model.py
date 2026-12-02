@@ -42,6 +42,7 @@ REPORT_PATH = os.path.join(REPORT_DIR, "model_results.json")
 # --------------------------------------------------
 
 NUMERIC_FEATURES = [
+    "pm25",
     "temperature_mean",
     "humidity_mean",
     "wind_speed_mean",
@@ -233,20 +234,18 @@ for name, estimator in models.items():
     print("Validation results:", results)
 
 # --------------------------------------------------
-# SELECT BEST MODEL USING VALIDATION MAE
+# SELECT BEST ML MODEL USING VALIDATION MAE
 # --------------------------------------------------
 
-best_name = min(
+best_ml_name = min(
     validation_results,
     key=lambda name: validation_results[name]["MAE"]
 )
 
-print("\n" + "=" * 70)
-print("SELECTED MODEL:", best_name)
-print("=" * 70)
+print("\nBest ML candidate:", best_ml_name)
 
 # --------------------------------------------------
-# REFIT SELECTED MODEL ON TRAINING + VALIDATION
+# REFIT BEST ML MODEL ON TRAINING + VALIDATION
 # --------------------------------------------------
 
 combined_train = pd.concat(
@@ -256,10 +255,10 @@ combined_train = pd.concat(
 
 best_model = Pipeline([
     ("preprocessor", create_preprocessor()),
-    ("model", models[best_name])
+    ("model", models[best_ml_name])
 ])
 
-print("\nRefitting selected model on training + validation data...")
+print("\nRefitting best ML candidate on training + validation data...")
 
 best_model.fit(
     combined_train[FEATURES],
@@ -267,33 +266,52 @@ best_model.fit(
 )
 
 # --------------------------------------------------
-# FINAL TEST EVALUATION
+# COMPARE PERSISTENCE AND ML USING VALIDATION RESULTS
 # --------------------------------------------------
 
-test_predictions = np.maximum(
+ml_test_predictions = np.maximum(
     best_model.predict(X_test),
     0
 )
 
+ml_test_results = evaluate(y_test, ml_test_predictions)
+
+if baseline_validation["MAE"] <= validation_results[best_ml_name]["MAE"]:
+    selected_forecasting_method = "Persistence Baseline"
+    test_predictions = test_df["pm25"].to_numpy()
+else:
+    selected_forecasting_method = best_ml_name
+    test_predictions = ml_test_predictions
+
 test_results = evaluate(y_test, test_predictions)
 
-print("\nFINAL UNSEEN TEST RESULTS")
-print("-" * 50)
+print("\n" + "=" * 70)
+print("SELECTED FORECASTING METHOD:", selected_forecasting_method)
+print("=" * 70)
 
-for metric, value in test_results.items():
-    print(f"{metric}: {value}")
+print("\nVALIDATION COMPARISON")
+print("Persistence:", baseline_validation)
+print("Best ML:", validation_results[best_ml_name])
 
-print("\nBASELINE TEST RESULTS")
+print("\nFINAL UNSEEN TEST RESULTS - SELECTED METHOD")
+print(test_results)
+
+print("\nUNSEEN TEST RESULTS - BEST ML CANDIDATE")
+print(ml_test_results)
+
+print("\nPERSISTENCE TEST RESULTS")
 print(baseline_test)
 
 # --------------------------------------------------
-# STATION-WISE TEST RESULTS
+# STATION-WISE TEST RESULTS - SELECTED METHOD
 # --------------------------------------------------
 
 station_results = {}
+ml_station_results = {}
 
 test_output = test_df[["station", "date", TARGET]].copy()
 test_output["prediction"] = test_predictions
+test_output["ml_prediction"] = ml_test_predictions
 
 for station, group in test_output.groupby("station"):
     station_results[station] = evaluate(
@@ -301,13 +319,17 @@ for station, group in test_output.groupby("station"):
         group["prediction"]
     )
 
-print("\nSTATION-WISE TEST PERFORMANCE")
+    ml_station_results[station] = evaluate(
+        group[TARGET],
+        group["ml_prediction"]
+    )
+
+print("\nSTATION-WISE TEST PERFORMANCE - SELECTED METHOD")
 print("-" * 50)
 
 for station, results in station_results.items():
     print(station, results)
 
-# --------------------------------------------------
 # SAVE MODEL
 # --------------------------------------------------
 
@@ -335,11 +357,18 @@ report = {
         "testing_start": str(test_df["date"].min().date()),
         "testing_end": str(test_df["date"].max().date()),
     },
-    "validation_results": validation_results,
-    "selected_model": best_name,
+    "validation_results": {
+        **validation_results,
+        "Persistence Baseline": baseline_validation,
+    },
+    "selected_model": best_ml_name,
+    "selected_forecasting_method": selected_forecasting_method,
+    "baseline_validation_results": baseline_validation,
     "baseline_test_results": baseline_test,
+    "ml_test_results": ml_test_results,
     "test_results": test_results,
     "station_test_results": station_results,
+    "ml_station_test_results": ml_station_results,
     "model_path": "models/best_pm25_model.joblib",
 }
 
@@ -349,7 +378,8 @@ with open(REPORT_PATH, "w", encoding="utf-8") as file:
 print("\n" + "=" * 70)
 print("MODEL TRAINING COMPLETED")
 print("=" * 70)
-print("Selected model:", best_name)
+print("Selected ML candidate:", best_ml_name)
+print("Selected forecasting method:", selected_forecasting_method)
 print("Model saved:", MODEL_PATH)
 print("Report saved:", REPORT_PATH)
 print("=" * 70)

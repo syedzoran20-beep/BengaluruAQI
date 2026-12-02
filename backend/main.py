@@ -1,4 +1,4 @@
-﻿import io
+import io
 import json
 import re
 import urllib.request
@@ -104,7 +104,10 @@ def load_metrics():
 metrics = load_metrics()
 
 baseline_metrics = metrics.get("baseline_test_results", {})
-ml_metrics = metrics.get("test_results", {})
+ml_metrics = metrics.get(
+    "ml_test_results",
+    metrics.get("test_results", {})
+)
 
 # --------------------------------------------------
 # HELPERS
@@ -198,8 +201,15 @@ def dashboard(station: str = Query("Bapuji Nagar")):
     coordinates = {
         "Bapuji Nagar": (12.959, 77.568),
         "BTM Layout": (12.916, 77.604),
-        "Hombegowda Nagar": (12.940, 77.600),
-        "Peenya": (13.030, 77.520)
+        "Hombegowda Nagar": (12.94, 77.6),
+        "Peenya": (13.03, 77.52),
+        "Hebbal, Bengaluru - KSPCB": (13.035, 77.597),
+        "Jayanagar 5th Block, Bengaluru - KSPCB": (12.925, 77.583),
+        "Jigani, Bengaluru - KSPCB": (12.784, 77.632),
+        "Kasturi Nagar, Bengaluru - KSPCB": (13.01, 77.66),
+        "RVCE-Mailasandra, Bengaluru - KSPCB": (12.923, 77.5),
+        "Shivapura_Peenya, Bengaluru - KSPCB": (13.067, 77.516),
+        "Silk Board, Bengaluru - KSPCB": (12.917, 77.623)
     }
 
     latitude, longitude = coordinates[station]
@@ -215,7 +225,14 @@ def dashboard(station: str = Query("Bapuji Nagar")):
         "https://api.open-meteo.com/v1/forecast"
         f"?latitude={latitude}&longitude={longitude}"
         "&current=temperature_2m,relative_humidity_2m,"
-        "wind_speed_10m,precipitation"
+        "apparent_temperature,precipitation,rain,showers,"
+        "weather_code,cloud_cover,surface_pressure,"
+        "wind_speed_10m,wind_direction_10m,wind_gusts_10m"
+        "&hourly=temperature_2m,relative_humidity_2m,"
+        "precipitation_probability,precipitation,wind_speed_10m"
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
+        "precipitation_sum,precipitation_probability_max,sunrise,sunset"
+        "&forecast_days=3"
         "&timezone=Asia%2FKolkata"
     )
 
@@ -258,6 +275,64 @@ def dashboard(station: str = Query("Bapuji Nagar")):
         ).date()
 
         current_weather = weather.get("current", {})
+        hourly_data = weather.get("hourly", {})
+        daily_data = weather.get("daily", {})
+
+        hourly_weather = []
+        hourly_fields = [
+            "temperature_2m",
+            "relative_humidity_2m",
+            "precipitation_probability",
+            "precipitation",
+            "wind_speed_10m"
+        ]
+
+        hourly_times = hourly_data.get("time", [])
+
+        for index, timestamp in enumerate(hourly_times):
+            if timestamp < current_time:
+                continue
+
+            item = {"time": timestamp}
+
+            for field in hourly_fields:
+                values = hourly_data.get(field, [])
+                item[field] = (
+                    safe_float(values[index])
+                    if index < len(values) else None
+                )
+
+            hourly_weather.append(item)
+
+            if len(hourly_weather) >= 24:
+                break
+
+        daily_weather = []
+        daily_fields = [
+            "weather_code",
+            "temperature_2m_max",
+            "temperature_2m_min",
+            "precipitation_sum",
+            "precipitation_probability_max",
+            "sunrise",
+            "sunset"
+        ]
+
+        daily_dates = daily_data.get("time", [])
+
+        for index, forecast_date in enumerate(daily_dates):
+            item = {"date": forecast_date}
+
+            for field in daily_fields:
+                values = daily_data.get(field, [])
+                value = values[index] if index < len(values) else None
+
+                if field in ("sunrise", "sunset"):
+                    item[field] = value
+                else:
+                    item[field] = safe_float(value)
+
+            daily_weather.append(item)
 
         return {
             "station": station,
@@ -274,6 +349,18 @@ def dashboard(station: str = Query("Bapuji Nagar")):
             "humidity": safe_float(current_weather.get("relative_humidity_2m")),
             "wind_speed": safe_float(current_weather.get("wind_speed_10m")),
             "precipitation": safe_float(current_weather.get("precipitation")),
+            "apparent_temperature": safe_float(current_weather.get("apparent_temperature")),
+            "surface_pressure": safe_float(current_weather.get("surface_pressure")),
+            "wind_direction": safe_float(current_weather.get("wind_direction_10m")),
+            "wind_gusts": safe_float(current_weather.get("wind_gusts_10m")),
+            "cloud_cover": safe_float(current_weather.get("cloud_cover")),
+            "weather_code": safe_float(current_weather.get("weather_code")),
+            "rain": safe_float(current_weather.get("rain")),
+            "showers": safe_float(current_weather.get("showers")),
+            "weather_updated_at": current_weather.get("time"),
+            "hourly_weather": hourly_weather,
+            "daily_weather": daily_weather,
+            "weather_source": "Open-Meteo Forecast API",
             "forecast_note": (
                 "Current PM2.5 and the average of the next 24 hourly "
                 "modelled PM2.5 values from Open-Meteo. The displayed "
@@ -333,15 +420,33 @@ def history(
 
 @app.get("/api/model-metrics")
 def model_metrics():
+    selected_method = metrics.get(
+        "selected_forecasting_method",
+        "Not available"
+    )
+
+    selected_ml_model = metrics.get("selected_model")
+    validation_results = metrics.get("validation_results", {})
+
     return {
-        "selected_ml_model": metrics.get("selected_model"),
+        "selected_forecasting_method": selected_method,
+        "selected_ml_model": selected_ml_model,
+        "validation": {
+            "persistence": metrics.get(
+                "baseline_validation_results", {}
+            ),
+            "best_ml_model": validation_results.get(
+                selected_ml_model, {}
+            ) if selected_ml_model else {}
+        },
+        "selected_method_test": metrics.get("test_results", {}),
         "baseline": baseline_metrics,
         "ml_model_test": ml_metrics,
-        "displayed_model": "Persistence baseline",
+        "displayed_model": selected_method,
         "reason": (
-            "The persistence baseline outperformed the trained ML model "
-            "on the untouched test set. It is therefore used for the "
-            "current forecast demonstration."
+            "The forecasting method was selected using validation MAE. "
+            "The selected method and the best ML candidate are evaluated "
+            "separately on the untouched chronological test set."
         )
     }
 
@@ -670,6 +775,144 @@ def data_coverage():
             "and latest available station observations. Missing calendar "
             "days are not assumed to have zero pollution."
         )
+    }
+
+
+
+# --------------------------------------------------
+# ROUTES: DATA QUALITY INTELLIGENCE
+# --------------------------------------------------
+
+@app.get("/api/data-quality")
+def data_quality():
+    """
+    Summarises historical station coverage, source mix,
+    observation density, data freshness and review flags.
+
+    High PM2.5 values are flagged for review, never removed.
+    """
+
+    today = (
+        pd.Timestamp.now(tz="Asia/Kolkata")
+        .normalize()
+        .tz_localize(None)
+    )
+
+    station_results = []
+
+    for station, group in pollution_df.groupby("station"):
+        group = group.sort_values("date").copy()
+
+        first_date = group["date"].min()
+        latest_date = group["date"].max()
+
+        expected_days = int(
+            (latest_date.normalize() - first_date.normalize()).days + 1
+        )
+
+        actual_days = int(group["date"].dt.normalize().nunique())
+        missing_days = max(0, expected_days - actual_days)
+
+        days_since_latest = max(
+            0,
+            int((today - latest_date.normalize()).days)
+        )
+
+        if days_since_latest <= 3:
+            freshness_status = "recent"
+        elif days_since_latest <= 14:
+            freshness_status = "delayed"
+        else:
+            freshness_status = "historical"
+
+        source_counts = {}
+        if "source" in group.columns:
+            source_counts = {
+                str(key): int(value)
+                for key, value in
+                group["source"].fillna("unknown").value_counts().items()
+            }
+
+        reading_stats = {
+            "minimum": None,
+            "median": None,
+            "average": None,
+            "maximum": None
+        }
+
+        if "reading_count" in group.columns:
+            counts = pd.to_numeric(
+                group["reading_count"], errors="coerce"
+            ).dropna()
+
+            if not counts.empty:
+                reading_stats = {
+                    "minimum": safe_float(counts.min()),
+                    "median": safe_float(counts.median()),
+                    "average": safe_float(counts.mean()),
+                    "maximum": safe_float(counts.max())
+                }
+
+        high_readings = group[group["pm25"] > 300].copy()
+
+        review_dates = [
+            {
+                "date": date_string(row["date"]),
+                "pm25": safe_float(row["pm25"])
+            }
+            for _, row in high_readings.nlargest(10, "pm25").iterrows()
+        ]
+
+        station_results.append({
+            "station": station,
+            "first_observation": date_string(first_date),
+            "latest_observation": date_string(latest_date),
+            "days_since_latest_observation": days_since_latest,
+            "freshness_status": freshness_status,
+            "recorded_days": actual_days,
+            "expected_calendar_days": expected_days,
+            "missing_calendar_days": missing_days,
+            "coverage_percent": safe_float(
+                actual_days / expected_days * 100
+            ) if expected_days else None,
+            "average_readings_per_recorded_day": reading_stats["average"],
+            "reading_count": reading_stats,
+            "source_counts": source_counts,
+            "missing_daily_minimum_values": (
+                int(group["minimum_pm25"].isna().sum())
+                if "minimum_pm25" in group.columns else None
+            ),
+            "missing_daily_maximum_values": (
+                int(group["maximum_pm25"].isna().sum())
+                if "maximum_pm25" in group.columns else None
+            ),
+            "high_reading_review_count": int(len(high_readings)),
+            "high_reading_review_threshold": 300,
+            "high_reading_review_examples": review_dates
+        })
+
+    station_results.sort(key=lambda item: item["station"])
+
+    return {
+        "generated_at": pd.Timestamp.now(
+            tz="Asia/Kolkata"
+        ).isoformat(),
+        "data_as_of_date": date_string(pollution_df["date"].max()),
+        "station_count": int(len(station_results)),
+        "total_daily_records": int(len(pollution_df)),
+        "freshness_definition": {
+            "recent": "Latest observation is within 3 calendar days",
+            "delayed": "Latest observation is 4 to 14 calendar days old",
+            "historical": "Latest observation is more than 14 calendar days old"
+        },
+        "stations": station_results,
+        "notes": [
+            "Freshness describes the age of the latest observation in the loaded historical dataset; it does not imply a live sensor connection.",
+            "Coverage is measured between each station's first and latest recorded dates. Missing days are not treated as zero pollution.",
+            "Reading counts differ by source and sampling interval, so they should not be compared as identical measurement frequencies.",
+            "PM2.5 values above 300 micrograms per cubic metre are flagged for review only. They are not automatically treated as invalid or removed.",
+            "Missing daily minimum and maximum values do not mean the daily mean PM2.5 value is missing."
+        ]
     }
 
 

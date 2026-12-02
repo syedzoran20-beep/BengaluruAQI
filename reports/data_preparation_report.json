@@ -47,11 +47,81 @@
             "first_date": "2017-01-02",
             "last_date": "2025-12-31",
             "days_with_daily_mean_above_300": 4
+        },
+        "hebbal": {
+            "station_name": "Hebbal, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 692,
+            "combined_unique_days": 692,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "jayanagar_5th_block": {
+            "station_name": "Jayanagar 5th Block, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 689,
+            "combined_unique_days": 689,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "jigani": {
+            "station_name": "Jigani, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 609,
+            "combined_unique_days": 609,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "kasturi_nagar": {
+            "station_name": "Kasturi Nagar, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 657,
+            "combined_unique_days": 657,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "rvce_mailasandra": {
+            "station_name": "RVCE-Mailasandra, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 560,
+            "combined_unique_days": 560,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "shivapura_peenya": {
+            "station_name": "Shivapura_Peenya, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 612,
+            "combined_unique_days": 612,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "silk_board": {
+            "station_name": "Silk Board, Bengaluru - KSPCB",
+            "historical_usable_days": 0,
+            "new_usable_days": 676,
+            "combined_unique_days": 676,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2024-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 2
         }
     },
-    "total_daily_pollution_records": 10850,
+    "total_daily_pollution_records": 15345,
     "total_daily_weather_records": 3287,
-    "total_model_dataset_records": 9123,
+    "total_model_dataset_records": 12525,
     "model_dataset_first_date": "2017-01-15",
     "model_dataset_last_date": "2025-12-30",
     "model_dataset_columns": [

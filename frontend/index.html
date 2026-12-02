@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/premium.css">
 </head>
@@ -124,6 +125,13 @@
                             <option value="BTM Layout">BTM Layout</option>
                             <option value="Hombegowda Nagar">Hombegowda Nagar</option>
                             <option value="Peenya">Peenya</option>
+                            <option value="Hebbal, Bengaluru - KSPCB">Hebbal, Bengaluru - KSPCB</option>
+                            <option value="Jayanagar 5th Block, Bengaluru - KSPCB">Jayanagar 5th Block, Bengaluru - KSPCB</option>
+                            <option value="Jigani, Bengaluru - KSPCB">Jigani, Bengaluru - KSPCB</option>
+                            <option value="Kasturi Nagar, Bengaluru - KSPCB">Kasturi Nagar, Bengaluru - KSPCB</option>
+                            <option value="RVCE-Mailasandra, Bengaluru - KSPCB">RVCE-Mailasandra, Bengaluru - KSPCB</option>
+                            <option value="Shivapura_Peenya, Bengaluru - KSPCB">Shivapura_Peenya, Bengaluru - KSPCB</option>
+                            <option value="Silk Board, Bengaluru - KSPCB">Silk Board, Bengaluru - KSPCB</option>
                         </select>
                         <i class="fa-solid fa-chevron-down"></i>
                     </div>
@@ -194,30 +202,19 @@
 
             <section class="section-block" id="stations">
                 <div class="section-heading">
-                    <div><span class="section-kicker">04 / MONITORING NETWORK</span><h2>Four points across the city.</h2><p>Explore the monitored locations and their latest available observations.</p></div>
+                    <div><span class="section-kicker">04 / MONITORING NETWORK</span><h2>Eleven monitoring locations across Bengaluru.</h2><p>Explore the monitored locations and their latest available observations.</p></div>
                     <span class="section-note"><i class="fa-solid fa-location-crosshairs"></i> BENGALURU NETWORK</span>
                 </div>
 
                 <div class="station-layout">
                     <div class="station-map-panel">
                         <div class="map-topline"><span>STATION NETWORK / BENGALURU</span><i class="fa-solid fa-expand"></i></div>
-                        <div class="stylized-map">
-                            <div class="map-road road-one"></div>
-                            <div class="map-road road-two"></div>
-                            <div class="map-road road-three"></div>
-                            <div class="map-road road-four"></div>
-                            <div class="map-area area-one"></div>
-                            <div class="map-area area-two"></div>
-                            <div class="map-area area-three"></div>
-                            <div class="map-river"></div>
-                            <div class="map-pin pin-bapuji"><span></span><small>BAPUJI NAGAR</small></div>
-                            <div class="map-pin pin-btm"><span></span><small>BTM LAYOUT</small></div>
-                            <div class="map-pin pin-hombe"><span></span><small>HOMBEGOWDA</small></div>
-                            <div class="map-pin pin-peenya"><span></span><small>PEENYA</small></div>
-                            <div class="map-map-label">BENGALURU</div>
-                            <div class="map-scale">12.9° N &nbsp; / &nbsp; 77.5° E</div>
-                        </div>
-                        <div class="map-legend"><span><i></i> MONITORING LOCATIONS</span><span>SCHEMATIC CITY VIEW</span></div>
+                        <div id="bengaluruMap"
+                             class="bengaluru-map"
+                             role="application"
+                             aria-label="Interactive map of Bengaluru air quality monitoring locations">
+                         </div>
+                        <div class="map-legend"><span><i></i> MONITORING LOCATIONS</span><span>APPROXIMATE AREA LOCATIONS</span></div>
                     </div>
                     <div class="station-grid" id="stationGrid">
                         <article class="station-card"><div class="station-card-icon"><i class="fa-solid fa-location-dot"></i></div><h3>Bapuji Nagar</h3><p>Loading station data...</p></article>
@@ -229,24 +226,160 @@
             </section>
 
             <section class="content-grid section-block" id="weather">
-                <article class="panel weather-panel">
-                    <div class="panel-heading"><div><span class="section-kicker">05 / ATMOSPHERIC CONDITIONS</span><h2>Weather influences</h2><p>Current meteorological conditions from the weather model</p></div><div class="weather-main-icon"><i class="fa-solid fa-cloud-sun"></i></div></div>
-                    <div class="weather-grid">
-                        <div class="weather-item"><i class="fa-solid fa-temperature-half"></i><span>Temperature</span><strong id="weatherTemp">--</strong></div>
-                        <div class="weather-item"><i class="fa-solid fa-droplet"></i><span>Humidity</span><strong id="weatherHumidity">--</strong></div>
-                        <div class="weather-item"><i class="fa-solid fa-wind"></i><span>Wind speed</span><strong id="windSpeed">--</strong></div>
-                        <div class="weather-item"><i class="fa-solid fa-cloud-rain"></i><span>Precipitation</span><strong id="precipitation">--</strong></div>
-                    </div>
-                </article>
+                <article class="panel weather-panel weather-advanced">
+    <div class="panel-heading weather-heading">
+        <div>
+            <span class="section-kicker">05 / ATMOSPHERIC CONDITIONS</span>
+            <h2>Bengaluru weather intelligence</h2>
+            <p>Current atmospheric conditions and short-term forecast</p>
+        </div>
+        <div class="weather-main-icon">
+            <i class="fa-solid fa-cloud-sun"></i>
+        </div>
+    </div>
+
+    <div class="weather-status-line">
+        <span><i class="fa-solid fa-circle"></i> WEATHER MODEL CONNECTED</span>
+        <span id="weatherUpdatedAt">Updating...</span>
+    </div>
+
+    <div class="weather-grid weather-grid-advanced">
+        <div class="weather-item">
+            <i class="fa-solid fa-temperature-half"></i>
+            <span>TEMPERATURE</span>
+            <strong id="weatherTemp">--</strong>
+        </div>
+        <div class="weather-item">
+            <i class="fa-solid fa-droplet"></i>
+            <span>HUMIDITY</span>
+            <strong id="weatherHumidity">--</strong>
+        </div>
+        <div class="weather-item">
+            <i class="fa-solid fa-wind"></i>
+            <span>WIND SPEED</span>
+            <strong id="windSpeed">--</strong>
+        </div>
+        <div class="weather-item">
+            <i class="fa-solid fa-cloud-rain"></i>
+            <span>PRECIPITATION</span>
+            <strong id="precipitation">--</strong>
+        </div>
+        <div class="weather-item">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>ATMOSPHERIC PRESSURE</span>
+            <strong id="weatherPressure">--</strong>
+        </div>
+        <div class="weather-item">
+            <i class="fa-solid fa-compass"></i>
+            <span>WIND DIRECTION</span>
+            <strong id="weatherWindDirection">--</strong>
+        </div>
+    </div>
+
+    <div class="weather-extra-grid">
+        <div>
+            <span>FEELS LIKE</span>
+            <strong id="weatherFeelsLike">--</strong>
+        </div>
+        <div>
+            <span>WIND GUSTS</span>
+            <strong id="weatherWindGusts">--</strong>
+        </div>
+        <div>
+            <span>CLOUD COVER</span>
+            <strong id="weatherCloudCover">--</strong>
+        </div>
+    </div>
+
+    <div class="weather-chart-heading">
+        <div>
+            <span class="section-kicker">NEXT 24 HOURS</span>
+            <h3>Temperature trend</h3>
+        </div>
+        <span class="weather-chart-unit">?C</span>
+    </div>
+
+    <div class="weather-chart-container">
+        <canvas id="weatherTemperatureChart"></canvas>
+    </div>
+
+    <div class="weather-chart-heading">
+        <div>
+            <span class="section-kicker">RAIN OUTLOOK</span>
+            <h3>Hourly precipitation probability</h3>
+        </div>
+        <span class="weather-chart-unit">%</span>
+    </div>
+
+    <div class="weather-chart-container weather-chart-short">
+        <canvas id="weatherRainChart"></canvas>
+    </div>
+
+    <div class="weather-chart-heading">
+        <div>
+            <span class="section-kicker">THREE-DAY OUTLOOK</span>
+            <h3>Daily forecast</h3>
+        </div>
+    </div>
+
+    <div id="dailyWeatherGrid" class="daily-weather-grid">
+        <p class="weather-loading">Loading daily forecast...</p>
+    </div>
+
+    <div class="weather-source-note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="weatherSourceNote">
+            Weather values are model-based estimates from Open-Meteo,
+            not measurements from a physical weather station.
+        </span>
+    </div>
+</article>
 
                 <article class="panel performance-panel" id="performance">
-                    <div class="panel-heading"><div><span class="section-kicker">06 / MODEL VALIDATION</span><h2>How well does it predict?</h2><p>Persistence baseline · Untouched test dataset</p></div><div class="performance-icon"><i class="fa-solid fa-microchip"></i></div></div>
-                    <div class="model-stats">
-                        <div><span>MEAN ABSOLUTE ERROR</span><b id="modelMae">--</b></div>
-                        <div><span>ROOT MEAN SQUARED ERROR</span><b id="modelRmse">--</b></div>
-                        <div><span>R² SCORE</span><b id="modelR2">--</b></div>
+                    <div class="panel-heading">
+                        <div>
+                            <span class="section-kicker">06 / MODEL VALIDATION</span>
+                            <h2>How well does it predict?</h2>
+                            <p>Chronological validation ? Untouched test dataset</p>
+                        </div>
+                        <div class="performance-icon"><i class="fa-solid fa-microchip"></i></div>
                     </div>
-                    <div class="model-note"><i class="fa-solid fa-circle-info"></i><span id="modelExplanation">Metrics are calculated from the held-out test period.</span></div>
+
+                    <div class="model-selection">
+                        <span>SELECTED FORECASTING METHOD</span>
+                        <strong id="selectedForecastMethod">Loading...</strong>
+                        <small id="selectedMlCandidate">Best ML candidate: --</small>
+                    </div>
+
+                    <div class="model-stats">
+                        <div><span>TEST MEAN ABSOLUTE ERROR</span><b id="modelMae">--</b></div>
+                        <div><span>TEST ROOT MEAN SQUARED ERROR</span><b id="modelRmse">--</b></div>
+                        <div><span>TEST R? SCORE</span><b id="modelR2">--</b></div>
+                    </div>
+
+                    <div class="model-comparison">
+                        <h3>Forecasting method comparison</h3>
+                        <div class="comparison-row comparison-heading">
+                            <span>METRIC</span>
+                            <span>PERSISTENCE</span>
+                            <span>ML MODEL</span>
+                        </div>
+                        <div class="comparison-row">
+                            <span>Validation MAE</span>
+                            <strong id="validationBaselineMae">--</strong>
+                            <strong id="validationMlMae">--</strong>
+                        </div>
+                        <div class="comparison-row">
+                            <span>Test MAE</span>
+                            <strong id="testBaselineMae">--</strong>
+                            <strong id="testMlMae">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="model-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="modelExplanation">Loading model evaluation details...</span>
+                    </div>
                 </article>
             </section>
 
@@ -266,6 +399,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/js/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,468 @@
+{
+    "project": "Bengaluru Air Quality Forecasting",
+    "evaluation": "Expanding-window rolling-origin validation",
+    "created_at": "2026-12-02T02:45:47",
+    "dataset_records": 12525,
+    "unique_dates": 3022,
+    "station_count": 11,
+    "features": [
+        "pm25",
+        "temperature_mean",
+        "humidity_mean",
+        "wind_speed_mean",
+        "wind_direction_sin",
+        "wind_direction_cos",
+        "precipitation_total",
+        "surface_pressure_mean",
+        "pm25_lag_1",
+        "pm25_lag_2",
+        "pm25_lag_3",
+        "pm25_lag_7",
+        "target_month_sin",
+        "target_month_cos",
+        "target_day_sin",
+        "target_day_cos",
+        "station_key"
+    ],
+    "seasonal_features": [
+        "target_month_sin",
+        "target_month_cos",
+        "target_day_sin",
+        "target_day_cos"
+    ],
+    "fold_configuration": {
+        "fold_count": 4,
+        "initial_training_ratio": 0.55,
+        "development_ratio": 0.85,
+        "validation_block_ratio": 0.075,
+        "final_test_period_reserved": true
+    },
+    "aggregate_results": {
+        "Persistence Baseline": {
+            "mean_fold_MAE": 10.62,
+            "mean_fold_RMSE": 23.516,
+            "mean_fold_R2": 0.5059,
+            "total_validation_samples": 4028
+        },
+        "Linear Regression": {
+            "mean_fold_MAE": 12.461,
+            "mean_fold_RMSE": 22.229,
+            "mean_fold_R2": 0.5494,
+            "total_validation_samples": 4028
+        },
+        "Random Forest": {
+            "mean_fold_MAE": 13.075,
+            "mean_fold_RMSE": 23.207,
+            "mean_fold_R2": 0.4339,
+            "total_validation_samples": 4028
+        },
+        "HistGradientBoosting": {
+            "mean_fold_MAE": 12.247,
+            "mean_fold_RMSE": 22.544,
+            "mean_fold_R2": 0.5056,
+            "total_validation_samples": 4028
+        }
+    },
+    "best_ml_candidate": "HistGradientBoosting",
+    "rolling_validation_winner": "Persistence Baseline",
+    "fold_results": [
+        {
+            "fold": 1,
+            "training": {
+                "rows": 4892,
+                "start": "2017-01-15",
+                "end": "2022-03-29",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hombegowda Nagar",
+                    "Peenya"
+                ]
+            },
+            "validation": {
+                "rows": 673,
+                "start": "2022-03-30",
+                "end": "2022-11-12",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hombegowda Nagar",
+                    "Peenya"
+                ],
+                "unseen_stations": []
+            },
+            "results": {
+                "Persistence Baseline": {
+                    "overall": {
+                        "samples": 673,
+                        "MAE": 11.51,
+                        "RMSE": 21.061,
+                        "R2": 0.6155
+                    },
+                    "known_stations": {
+                        "samples": 673,
+                        "MAE": 11.51,
+                        "RMSE": 21.061,
+                        "R2": 0.6155
+                    }
+                },
+                "Linear Regression": {
+                    "overall": {
+                        "samples": 673,
+                        "MAE": 12.31,
+                        "RMSE": 19.522,
+                        "R2": 0.6696
+                    },
+                    "known_stations": {
+                        "samples": 673,
+                        "MAE": 12.31,
+                        "RMSE": 19.522,
+                        "R2": 0.6696
+                    }
+                },
+                "Random Forest": {
+                    "overall": {
+                        "samples": 673,
+                        "MAE": 12.301,
+                        "RMSE": 19.672,
+                        "R2": 0.6645
+                    },
+                    "known_stations": {
+                        "samples": 673,
+                        "MAE": 12.301,
+                        "RMSE": 19.672,
+                        "R2": 0.6645
+                    }
+                },
+                "HistGradientBoosting": {
+                    "overall": {
+                        "samples": 673,
+                        "MAE": 11.931,
+                        "RMSE": 19.457,
+                        "R2": 0.6718
+                    },
+                    "known_stations": {
+                        "samples": 673,
+                        "MAE": 11.931,
+                        "RMSE": 19.457,
+                        "R2": 0.6718
+                    }
+                }
+            }
+        },
+        {
+            "fold": 2,
+            "training": {
+                "rows": 5565,
+                "start": "2017-01-15",
+                "end": "2022-11-12",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hombegowda Nagar",
+                    "Peenya"
+                ]
+            },
+            "validation": {
+                "rows": 696,
+                "start": "2022-11-13",
+                "end": "2023-06-26",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hombegowda Nagar",
+                    "Peenya"
+                ],
+                "unseen_stations": []
+            },
+            "results": {
+                "Persistence Baseline": {
+                    "overall": {
+                        "samples": 696,
+                        "MAE": 13.299,
+                        "RMSE": 22.907,
+                        "R2": 0.6181
+                    },
+                    "known_stations": {
+                        "samples": 696,
+                        "MAE": 13.299,
+                        "RMSE": 22.907,
+                        "R2": 0.6181
+                    }
+                },
+                "Linear Regression": {
+                    "overall": {
+                        "samples": 696,
+                        "MAE": 14.659,
+                        "RMSE": 22.388,
+                        "R2": 0.6352
+                    },
+                    "known_stations": {
+                        "samples": 696,
+                        "MAE": 14.659,
+                        "RMSE": 22.388,
+                        "R2": 0.6352
+                    }
+                },
+                "Random Forest": {
+                    "overall": {
+                        "samples": 696,
+                        "MAE": 14.811,
+                        "RMSE": 22.471,
+                        "R2": 0.6325
+                    },
+                    "known_stations": {
+                        "samples": 696,
+                        "MAE": 14.811,
+                        "RMSE": 22.471,
+                        "R2": 0.6325
+                    }
+                },
+                "HistGradientBoosting": {
+                    "overall": {
+                        "samples": 696,
+                        "MAE": 14.214,
+                        "RMSE": 22.65,
+                        "R2": 0.6266
+                    },
+                    "known_stations": {
+                        "samples": 696,
+                        "MAE": 14.214,
+                        "RMSE": 22.65,
+                        "R2": 0.6266
+                    }
+                }
+            }
+        },
+        {
+            "fold": 3,
+            "training": {
+                "rows": 6261,
+                "start": "2017-01-15",
+                "end": "2023-06-26",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hombegowda Nagar",
+                    "Peenya"
+                ]
+            },
+            "validation": {
+                "rows": 858,
+                "start": "2023-06-27",
+                "end": "2024-02-17",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hebbal, Bengaluru - KSPCB",
+                    "Hombegowda Nagar",
+                    "Jayanagar 5th Block, Bengaluru - KSPCB",
+                    "Jigani, Bengaluru - KSPCB",
+                    "Kasturi Nagar, Bengaluru - KSPCB",
+                    "Peenya",
+                    "RVCE-Mailasandra, Bengaluru - KSPCB",
+                    "Shivapura_Peenya, Bengaluru - KSPCB",
+                    "Silk Board, Bengaluru - KSPCB"
+                ],
+                "unseen_stations": [
+                    "Hebbal, Bengaluru - KSPCB",
+                    "Jayanagar 5th Block, Bengaluru - KSPCB",
+                    "Jigani, Bengaluru - KSPCB",
+                    "Kasturi Nagar, Bengaluru - KSPCB",
+                    "RVCE-Mailasandra, Bengaluru - KSPCB",
+                    "Shivapura_Peenya, Bengaluru - KSPCB",
+                    "Silk Board, Bengaluru - KSPCB"
+                ]
+            },
+            "results": {
+                "Persistence Baseline": {
+                    "overall": {
+                        "samples": 858,
+                        "MAE": 12.382,
+                        "RMSE": 38.998,
+                        "R2": 0.1796
+                    },
+                    "known_stations": {
+                        "samples": 657,
+                        "MAE": 10.652,
+                        "RMSE": 22.47,
+                        "R2": 0.58
+                    },
+                    "unseen_stations": {
+                        "samples": 201,
+                        "MAE": 18.038,
+                        "RMSE": 69.581,
+                        "R2": -0.2168
+                    }
+                },
+                "Linear Regression": {
+                    "overall": {
+                        "samples": 858,
+                        "MAE": 14.81,
+                        "RMSE": 35.26,
+                        "R2": 0.3293
+                    },
+                    "known_stations": {
+                        "samples": 657,
+                        "MAE": 12.841,
+                        "RMSE": 21.503,
+                        "R2": 0.6154
+                    },
+                    "unseen_stations": {
+                        "samples": 201,
+                        "MAE": 21.245,
+                        "RMSE": 61.609,
+                        "R2": 0.046
+                    }
+                },
+                "Random Forest": {
+                    "overall": {
+                        "samples": 858,
+                        "MAE": 13.817,
+                        "RMSE": 33.208,
+                        "R2": 0.4051
+                    },
+                    "known_stations": {
+                        "samples": 657,
+                        "MAE": 12.335,
+                        "RMSE": 20.609,
+                        "R2": 0.6467
+                    },
+                    "unseen_stations": {
+                        "samples": 201,
+                        "MAE": 18.663,
+                        "RMSE": 57.611,
+                        "R2": 0.1658
+                    }
+                },
+                "HistGradientBoosting": {
+                    "overall": {
+                        "samples": 858,
+                        "MAE": 12.958,
+                        "RMSE": 33.517,
+                        "R2": 0.394
+                    },
+                    "known_stations": {
+                        "samples": 657,
+                        "MAE": 11.707,
+                        "RMSE": 19.723,
+                        "R2": 0.6764
+                    },
+                    "unseen_stations": {
+                        "samples": 201,
+                        "MAE": 17.047,
+                        "RMSE": 59.362,
+                        "R2": 0.1143
+                    }
+                }
+            }
+        },
+        {
+            "fold": 4,
+            "training": {
+                "rows": 7119,
+                "start": "2017-01-15",
+                "end": "2024-02-17",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hebbal, Bengaluru - KSPCB",
+                    "Hombegowda Nagar",
+                    "Jayanagar 5th Block, Bengaluru - KSPCB",
+                    "Jigani, Bengaluru - KSPCB",
+                    "Kasturi Nagar, Bengaluru - KSPCB",
+                    "Peenya",
+                    "RVCE-Mailasandra, Bengaluru - KSPCB",
+                    "Shivapura_Peenya, Bengaluru - KSPCB",
+                    "Silk Board, Bengaluru - KSPCB"
+                ]
+            },
+            "validation": {
+                "rows": 1801,
+                "start": "2024-02-18",
+                "end": "2024-09-30",
+                "stations": [
+                    "BTM Layout",
+                    "Bapuji Nagar",
+                    "Hebbal, Bengaluru - KSPCB",
+                    "Hombegowda Nagar",
+                    "Jayanagar 5th Block, Bengaluru - KSPCB",
+                    "Jigani, Bengaluru - KSPCB",
+                    "Kasturi Nagar, Bengaluru - KSPCB",
+                    "Peenya",
+                    "RVCE-Mailasandra, Bengaluru - KSPCB",
+                    "Shivapura_Peenya, Bengaluru - KSPCB",
+                    "Silk Board, Bengaluru - KSPCB"
+                ],
+                "unseen_stations": []
+            },
+            "results": {
+                "Persistence Baseline": {
+                    "overall": {
+                        "samples": 1801,
+                        "MAE": 5.29,
+                        "RMSE": 11.099,
+                        "R2": 0.6103
+                    },
+                    "known_stations": {
+                        "samples": 1801,
+                        "MAE": 5.29,
+                        "RMSE": 11.099,
+                        "R2": 0.6103
+                    }
+                },
+                "Linear Regression": {
+                    "overall": {
+                        "samples": 1801,
+                        "MAE": 8.066,
+                        "RMSE": 11.745,
+                        "R2": 0.5635
+                    },
+                    "known_stations": {
+                        "samples": 1801,
+                        "MAE": 8.066,
+                        "RMSE": 11.745,
+                        "R2": 0.5635
+                    }
+                },
+                "Random Forest": {
+                    "overall": {
+                        "samples": 1801,
+                        "MAE": 11.371,
+                        "RMSE": 17.478,
+                        "R2": 0.0335
+                    },
+                    "known_stations": {
+                        "samples": 1801,
+                        "MAE": 11.371,
+                        "RMSE": 17.478,
+                        "R2": 0.0335
+                    }
+                },
+                "HistGradientBoosting": {
+                    "overall": {
+                        "samples": 1801,
+                        "MAE": 9.883,
+                        "RMSE": 14.551,
+                        "R2": 0.3301
+                    },
+                    "known_stations": {
+                        "samples": 1801,
+                        "MAE": 9.883,
+                        "RMSE": 14.551,
+                        "R2": 0.3301
+                    }
+                }
+            }
+        }
+    ],
+    "important_notes": [
+        "The final chronological test period was not used in this experiment.",
+        "All validation folds occur after their respective training windows.",
+        "Unseen-station metrics are reported separately.",
+        "OneHotEncoder ignores unknown station categories during prediction.",
+        "Seasonal features are derived from the next-day target date.",
+        "Persistence predicts next-day PM2.5 using current-day PM2.5.",
+        "Rolling validation results are experimental and do not replace production model selection."
+    ]
+}
