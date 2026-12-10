@@ -1,4 +1,4 @@
-const $ = id => document.getElementById(id);
+﻿const $ = id => document.getElementById(id);
 
 let historyChart = null;
 let comparisonChart = null;
@@ -184,7 +184,7 @@ function createAnalyticsSection() {
             <article class="analytics-stat">
                 <span>AVERAGE PM2.5</span>
                 <strong id="analyticsMean">--</strong>
-                <small>µg/m³ · Dataset-wide</small>
+                <small>Âµg/mÂ³ Â· Dataset-wide</small>
             </article>
             <article class="analytics-stat">
                 <span>DATA THROUGH</span>
@@ -197,7 +197,7 @@ function createAnalyticsSection() {
             <div class="panel-heading">
                 <div>
                     <span class="section-kicker">08 / COMPARATIVE ANALYSIS</span>
-                    <h2>Eleven stations. One comparison.</h2>
+                    <h2>Four stations. One comparison.</h2>
                     <p>Compare actual daily PM2.5 observations across the monitoring network.</p>
                 </div>
                 <div class="range-select">
@@ -283,31 +283,6 @@ function createAnalyticsSection() {
             </div>
         </article>
 
-        <article class="panel analytics-panel quality-panel">
-            <div class="panel-heading">
-                <div>
-                    <span class="section-kicker">11 / DATA QUALITY INTELLIGENCE</span>
-                    <h2>Trust the data. Understand its limits.</h2>
-                    <p>Freshness, observation density, source mix and readings requiring review.</p>
-                </div>
-                <span class="quality-refresh-label">
-                    <i class="fa-solid fa-shield-halved"></i> DATA AUDIT
-                </span>
-            </div>
-
-            <div id="qualitySummary" class="quality-summary">
-                <div class="coverage-message">Loading data quality intelligence...</div>
-            </div>
-
-            <div id="qualityGrid" class="quality-grid">
-                <div class="coverage-message">Analysing monitoring stations...</div>
-            </div>
-
-            <div id="qualityNote" class="analytics-footnote">
-                Data quality information is being loaded.
-            </div>
-        </article>
-
         <div class="analytics-disclaimer">
             <i class="fa-solid fa-circle-info"></i>
             <span>All analytics are based on historical records. Weather correlations do not establish causation, and this platform is not connected to live air-quality sensors.</span>
@@ -381,7 +356,7 @@ function renderHistoryChart(labels, values) {
                     ...baseChartOptions().plugins.tooltip,
                     callbacks: {
                         label: context =>
-                            ` PM2.5: ${number(context.parsed.y, 2)} µg/m³`
+                            ` PM2.5: ${number(context.parsed.y, 2)} Âµg/mÂ³`
                     }
                 }
             }
@@ -439,7 +414,7 @@ async function loadDashboard() {
             data.forecast_note || "Forecast based on the latest available historical observation."
         );
 
-        setText("weatherTemp", number(data.temperature) + " °C");
+        setText("weatherTemp", number(data.temperature) + " Â°C");
         setText("weatherHumidity", number(data.humidity) + " %");
         setText("windSpeed", number(data.wind_speed) + " km/h");
         setText("precipitation", number(data.precipitation) + " mm");
@@ -545,15 +520,16 @@ function renderWeatherCharts(records) {
         return;
     }
 
+    records = Array.isArray(records) ? records : [];
+
     const labels = weatherChartLabels(records);
 
-    if (window.__weatherTemperatureChartInstance && typeof window.__weatherTemperatureChartInstance.destroy === 'function') {
-        window.__weatherTemperatureChartInstance.destroy();
-    }
+    // Find and destroy existing Chart.js instances safely.
+    const oldTemperatureChart = Chart.getChart(temperatureCanvas);
+    const oldRainChart = Chart.getChart(rainCanvas);
 
-    if (window.__weatherRainChartInstance && typeof window.__weatherRainChartInstance.destroy === 'function') {
-        window.__weatherRainChartInstance.destroy();
-    }
+    if (oldTemperatureChart) oldTemperatureChart.destroy();
+    if (oldRainChart) oldRainChart.destroy();
 
     const temperatures = records.map(item =>
         item.temperature_2m == null ? null : Number(item.temperature_2m)
@@ -565,7 +541,8 @@ function renderWeatherCharts(records) {
             : Number(item.precipitation_probability)
     );
 
-    window.__weatherTemperatureChartInstance = new Chart(temperatureCanvas, {
+    // Temperature chart
+    new Chart(temperatureCanvas, {
         type: "line",
         data: {
             labels,
@@ -597,7 +574,7 @@ function renderWeatherCharts(records) {
                 y: {
                     ticks: {
                         color: "#9aa696",
-                        callback: value => value + "?"
+                        callback: value => value + "Â°"
                     },
                     grid: { color: "rgba(255,255,255,0.07)" }
                 }
@@ -605,7 +582,8 @@ function renderWeatherCharts(records) {
         }
     });
 
-    window.__weatherRainChartInstance = new Chart(rainCanvas, {
+    // Rain probability chart
+    new Chart(rainCanvas, {
         type: "bar",
         data: {
             labels,
@@ -615,7 +593,8 @@ function renderWeatherCharts(records) {
                 backgroundColor: "rgba(113,190,218,0.65)",
                 borderColor: "#71beda",
                 borderWidth: 1,
-                borderRadius: 4
+                borderRadius: 4,
+                minBarLength: 4
             }]
         },
         options: {
@@ -650,7 +629,6 @@ function renderWeatherCharts(records) {
         }
     });
 }
-
 function weatherCodeDescription(code) {
     const descriptions = {
         0: "Clear sky",
@@ -748,14 +726,19 @@ function renderDailyWeather(records) {
 }
 
 function clearWeatherVisuals() {
-    if (window.__weatherTemperatureChartInstance && typeof window.__weatherTemperatureChartInstance.destroy === 'function') {
-        window.__weatherTemperatureChartInstance.destroy();
-        window.__weatherTemperatureChartInstance = null;
-    }
+    if (typeof Chart !== "undefined") {
+        const temperatureCanvas = $("weatherTemperatureChart");
+        const rainCanvas = $("weatherRainChart");
 
-    if (window.__weatherRainChartInstance && typeof window.__weatherRainChartInstance.destroy === 'function') {
-        window.__weatherRainChartInstance.destroy();
-        window.__weatherRainChartInstance = null;
+        if (temperatureCanvas) {
+            const temperatureChart = Chart.getChart(temperatureCanvas);
+            if (temperatureChart) temperatureChart.destroy();
+        }
+
+        if (rainCanvas) {
+            const rainChart = Chart.getChart(rainCanvas);
+            if (rainChart) rainChart.destroy();
+        }
     }
 
     renderDailyWeather([]);
@@ -874,7 +857,7 @@ async function loadStationOverview() {
             const description = card.querySelector("p");
             if (description) {
                 description.textContent =
-                    `${number(item.pm25)} µg/m³ · ${formatDate(item.latest_date)} · ${item.category || "Recorded"}`;
+                    `${number(item.pm25)} Âµg/mÂ³ Â· ${formatDate(item.latest_date)} Â· ${item.category || "Recorded"}`;
             }
         });
 
@@ -1099,7 +1082,7 @@ async function loadComparison() {
                         ...baseChartOptions().plugins.tooltip,
                         callbacks: {
                             label: context =>
-                                `${context.dataset.label}: ${number(context.parsed.y, 2)} µg/m³`
+                                `${context.dataset.label}: ${number(context.parsed.y, 2)} Âµg/mÂ³`
                         }
                     }
                 }
@@ -1121,7 +1104,7 @@ async function loadComparison() {
 let correlationData = null;
 
 const weatherLabels = {
-    temperature_mean: "Temperature (°C)",
+    temperature_mean: "Temperature (Â°C)",
     humidity_mean: "Relative humidity (%)",
     wind_speed_mean: "Wind speed (km/h)",
     precipitation_total: "Precipitation (mm)",
@@ -1240,7 +1223,7 @@ function updateCorrelationChart() {
                             const point = context.raw;
                             return [
                                 `${weatherLabels[variable]}: ${number(point.x, 2)}`,
-                                `PM2.5: ${number(point.y, 2)} µg/m³`,
+                                `PM2.5: ${number(point.y, 2)} Âµg/mÂ³`,
                                 `Date: ${formatDate(point.date)}`,
                                 `Station: ${point.station}`
                             ];
@@ -1261,7 +1244,7 @@ function updateCorrelationChart() {
                 y: {
                     title: {
                         display: true,
-                        text: "PM2.5 (µg/m³)",
+                        text: "PM2.5 (Âµg/mÂ³)",
                         color: "#a9b6a6"
                     },
                     beginAtZero: true,
@@ -1310,11 +1293,11 @@ async function loadCoverage() {
 
             const dates = document.createElement("p");
             dates.textContent =
-                `${formatDate(station.first_date)} — ${formatDate(station.latest_date)}`;
+                `${formatDate(station.first_date)} â€” ${formatDate(station.latest_date)}`;
 
             const records = document.createElement("small");
             records.textContent =
-                `${Number(station.actual_records).toLocaleString("en-IN")} observed days · ${Number(station.missing_calendar_days).toLocaleString("en-IN")} missing calendar days`;
+                `${Number(station.actual_records).toLocaleString("en-IN")} observed days Â· ${Number(station.missing_calendar_days).toLocaleString("en-IN")} missing calendar days`;
 
             card.append(heading, percentage, progress, dates, records);
             grid.appendChild(card);
@@ -1332,272 +1315,6 @@ async function loadCoverage() {
         grid.appendChild(message);
     }
 }
-
-
-// --------------------------------------------------
-// DATA QUALITY INTELLIGENCE
-// --------------------------------------------------
-
-async function loadDataQuality() {
-    const summary = $("qualitySummary");
-    const grid = $("qualityGrid");
-    const note = $("qualityNote");
-
-    if (!summary || !grid) return;
-
-    try {
-        const data = await api("/api/data-quality");
-        const stations = Array.isArray(data.stations) ? data.stations : [];
-
-        summary.replaceChildren();
-        grid.replaceChildren();
-
-        const statusCounts = {
-            recent: 0,
-            delayed: 0,
-            historical: 0
-        };
-
-        let reviewTotal = 0;
-
-        stations.forEach(station => {
-            const status = String(station.freshness_status || "historical").toLowerCase();
-
-            if (Object.prototype.hasOwnProperty.call(statusCounts, status)) {
-                statusCounts[status]++;
-            }
-
-            reviewTotal += Number(station.high_reading_review_count) || 0;
-        });
-
-        function addSummaryCard(label, value, description) {
-            const card = document.createElement("article");
-            card.className = "quality-stat";
-
-            const heading = document.createElement("span");
-            heading.textContent = label;
-
-            const strong = document.createElement("strong");
-            strong.textContent = value;
-
-            const small = document.createElement("small");
-            small.textContent = description;
-
-            card.append(heading, strong, small);
-            summary.appendChild(card);
-        }
-
-        addSummaryCard(
-            "DAILY RECORDS",
-            Number(data.total_daily_records || 0).toLocaleString("en-IN"),
-            "Loaded pollution observations"
-        );
-
-        addSummaryCard(
-            "MONITORING STATIONS",
-            String(data.station_count ?? stations.length),
-            "Stations in the dataset"
-        );
-
-        addSummaryCard(
-            "HISTORICAL STATIONS",
-            String(statusCounts.historical),
-            "Latest observation is over 14 days old"
-        );
-
-        addSummaryCard(
-            "READINGS TO REVIEW",
-            reviewTotal.toLocaleString("en-IN"),
-            "PM2.5 values above 300 ?g/m?"
-        );
-
-        stations.forEach(station => {
-            const card = document.createElement("article");
-            card.className = "quality-card";
-
-            const status = String(
-                station.freshness_status || "historical"
-            ).toLowerCase();
-
-            const headingRow = document.createElement("div");
-            headingRow.className = "quality-card-heading";
-
-            const heading = document.createElement("h3");
-            heading.textContent = station.station || "Unknown station";
-
-            const badge = document.createElement("span");
-            badge.className = `quality-status status-${status}`;
-            badge.textContent = status.toUpperCase();
-
-            headingRow.append(heading, badge);
-
-            const latest = document.createElement("p");
-            latest.className = "quality-latest";
-            latest.textContent =
-                `Latest observation: ${formatDate(station.latest_observation)} ? ` +
-                `${Number(station.days_since_latest_observation || 0)} days old`;
-
-            const coverageRow = document.createElement("div");
-            coverageRow.className = "quality-coverage-row";
-
-            const coverageLabel = document.createElement("span");
-            coverageLabel.textContent = "Calendar coverage";
-
-            const coverageValue = document.createElement("strong");
-            coverageValue.textContent =
-                station.coverage_percent == null
-                    ? "--"
-                    : `${number(station.coverage_percent)}%`;
-
-            coverageRow.append(coverageLabel, coverageValue);
-
-            const track = document.createElement("div");
-            track.className = "coverage-track";
-
-            const fill = document.createElement("span");
-            const coverage = Math.min(
-                100,
-                Math.max(0, Number(station.coverage_percent) || 0)
-            );
-            fill.style.width = `${coverage}%`;
-            track.appendChild(fill);
-
-            const reading = station.reading_count || {};
-            const average = reading.average == null
-                ? "--"
-                : number(reading.average);
-
-            const median = reading.median == null
-                ? "--"
-                : number(reading.median);
-
-            const density = document.createElement("p");
-            density.className = "quality-detail";
-            density.textContent =
-                `Readings per day ? average: ${average}, median: ${median}`;
-
-            const records = document.createElement("p");
-            records.className = "quality-detail";
-            records.textContent =
-                `${Number(station.recorded_days || 0).toLocaleString("en-IN")} recorded days ? ` +
-                `${Number(station.missing_calendar_days || 0).toLocaleString("en-IN")} missing days`;
-
-            const sources = document.createElement("div");
-            sources.className = "quality-sources";
-
-            const sourceTitle = document.createElement("strong");
-            sourceTitle.textContent = "DATA SOURCES";
-            sources.appendChild(sourceTitle);
-
-            const sourceCounts = station.source_counts || {};
-            const sourceEntries = Object.entries(sourceCounts);
-
-            if (sourceEntries.length) {
-                sourceEntries.forEach(([source, count]) => {
-                    const sourceLine = document.createElement("span");
-                    sourceLine.textContent =
-                        `${source}: ${Number(count).toLocaleString("en-IN")} records`;
-                    sources.appendChild(sourceLine);
-                });
-            } else {
-                const unknown = document.createElement("span");
-                unknown.textContent = "Source information unavailable";
-                sources.appendChild(unknown);
-            }
-
-            const missingMin = station.missing_daily_minimum_values;
-            const missingMax = station.missing_daily_maximum_values;
-
-            const missing = document.createElement("p");
-            missing.className = "quality-detail";
-            missing.textContent =
-                `Missing daily minimum: ${missingMin == null ? "--" : Number(missingMin).toLocaleString("en-IN")} ? ` +
-                `Missing daily maximum: ${missingMax == null ? "--" : Number(missingMax).toLocaleString("en-IN")}`;
-
-            const reviewCount = Number(station.high_reading_review_count) || 0;
-
-            const review = document.createElement("div");
-            review.className = reviewCount > 0
-                ? "quality-review quality-review-warning"
-                : "quality-review";
-
-            const reviewHeading = document.createElement("strong");
-            reviewHeading.textContent = reviewCount > 0
-                ? `${reviewCount} HIGH READING(S) FLAGGED FOR REVIEW`
-                : "NO HIGH READINGS FLAGGED";
-
-            const reviewDescription = document.createElement("p");
-            reviewDescription.textContent =
-                "Review threshold: above 300 ?g/m?. Flags do not mean the readings are invalid.";
-
-            review.append(reviewHeading, reviewDescription);
-
-            const examples = Array.isArray(station.high_reading_review_examples)
-                ? station.high_reading_review_examples
-                : [];
-
-            if (examples.length) {
-                const exampleList = document.createElement("ul");
-                exampleList.className = "quality-example-list";
-
-                examples.slice(0, 3).forEach(example => {
-                    const item = document.createElement("li");
-                    item.textContent =
-                        `${formatDate(example.date)} ? ${number(example.pm25)} ?g/m?`;
-                    exampleList.appendChild(item);
-                });
-
-                review.appendChild(exampleList);
-            }
-
-            card.append(
-                headingRow,
-                latest,
-                coverageRow,
-                track,
-                density,
-                records,
-                sources,
-                missing,
-                review
-            );
-
-            grid.appendChild(card);
-        });
-
-        const generated = data.generated_at
-            ? new Date(data.generated_at).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "Asia/Kolkata"
-            })
-            : "Unavailable";
-
-        if (note) {
-            note.textContent =
-                `Dataset through ${formatDate(data.data_as_of_date)} ? ` +
-                `Audit generated ${generated}. ` +
-                `Freshness describes the loaded dataset, not a live sensor connection.`;
-        }
-
-    } catch (error) {
-        console.error("Data quality error:", error);
-
-        summary.replaceChildren();
-        grid.replaceChildren();
-
-        const message = document.createElement("p");
-        message.className = "coverage-message";
-        message.textContent = `Unable to load data quality information: ${error.message}`;
-
-        grid.appendChild(message);
-
-        if (note) {
-            note.textContent = "Check that the backend is running and /api/data-quality is available.";
-        }
-    }
-}
-
 
 // --------------------------------------------------
 // CSV EXPORT
@@ -1658,7 +1375,6 @@ function initializeDashboard() {
     loadComparison();
     loadCorrelation();
     loadCoverage();
-    loadDataQuality();
 }
 
 
@@ -1675,6 +1391,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCurrentDate();
     setInterval(updateCurrentDate, 60000);
 });
+
 
 
 
