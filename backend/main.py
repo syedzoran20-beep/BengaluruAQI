@@ -3,7 +3,68 @@ import json
 import re
 import urllib.request
 from pathlib import Path
+import io
+import time
+import threading
+import urllib.request
+import urllib.error
 
+OPEN_METEO_CACHE = {}
+OPEN_METEO_CACHE_LOCK = threading.Lock()
+OPEN_METEO_CACHE_TTL = 900  # 15 minutes
+
+_original_urlopen = urllib.request.urlopen
+
+
+def cached_urlopen(url, *args, **kwargs):
+    url_string = url.full_url if hasattr(url, "full_url") else str(url)
+
+    if "open-meteo.com" not in url_string:
+        return _original_urlopen(url, *args, **kwargs)
+
+    now = time.time()
+
+    with OPEN_METEO_CACHE_LOCK:
+        cached = OPEN_METEO_CACHE.get(url_string)
+
+        if cached and now - cached["time"] < OPEN_METEO_CACHE_TTL:
+            return io.BytesIO(cached["data"])
+
+    try:
+        response = _original_urlopen(url, *args, **kwargs)
+        data = response.read()
+
+        with OPEN_METEO_CACHE_LOCK:
+            OPEN_METEO_CACHE[url_string] = {
+                "data": data,
+                "time": time.time()
+            }
+
+        return io.BytesIO(data)
+
+    except urllib.error.HTTPError as error:
+        if error.code == 429:
+            with OPEN_METEO_CACHE_LOCK:
+                cached = OPEN_METEO_CACHE.get(url_string)
+
+            if cached:
+                print("Open-Meteo: using previously cached response")
+                return io.BytesIO(cached["data"])
+
+        raise
+
+    except Exception:
+        with OPEN_METEO_CACHE_LOCK:
+            cached = OPEN_METEO_CACHE.get(url_string)
+
+        if cached:
+            print("Open-Meteo: using cached response after connection failure")
+            return io.BytesIO(cached["data"])
+
+        raise
+
+
+urllib.request.urlopen = cached_urlopen
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
