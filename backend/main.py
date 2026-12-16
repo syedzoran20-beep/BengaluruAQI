@@ -2345,3 +2345,29 @@ if __name__ == "__main__":
         port=8000,
         reload=True
     )
+
+@app.get("/api/test-weather")
+def test_weather():
+
+    url = (
+        "https://api.open-meteo.com/v1/forecast"
+        "?latitude=12.9716"
+        "&longitude=77.5946"
+        "&current=temperature_2m"
+        "&timezone=Asia%2FKolkata"
+    )
+
+    try:
+        data = fetch_open_meteo_json(url)
+
+        return {
+            "success": True,
+            "weather": data.get("current"),
+            "source": "Open-Meteo"
+        }
+
+    except Exception as error:
+        return {
+            "success": False,
+            "error": str(error)
+        }
