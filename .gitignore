@@ -7,3 +7,30 @@ __pycache__/
 recordings/
 *.log
 .DS_Store
+
+# Deployment and local environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Local backups
+backups/
+*.bak
+*.backup
+*.before_*
+*review3-backup*
+*visual-backup*
+*weather-dropdown-backup*
+
+# Generated files
+recordings/
+*.log
+.DS_Store
+
+# All backup copies
+*backup*
+*_backup_*

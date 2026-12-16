@@ -591,6 +591,73 @@ def model_metrics():
 
 
 # ==================================================
+
+# ==================================================
+# ROUTES: REVIEW 3 MODEL EVALUATION
+# ==================================================
+
+@app.get("/api/review3/evaluation")
+def review3_evaluation():
+    prediction_path = REPORT_DIR / "model_test_predictions.csv"
+    importance_path = REPORT_DIR / "feature_importance.csv"
+    station_path = REPORT_DIR / "station_test_comparison.csv"
+
+    required = [prediction_path, importance_path, station_path]
+    missing = [str(p.name) for p in required if not p.exists()]
+    if missing:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Review 3 report files missing: {', '.join(missing)}"
+        )
+
+    try:
+        predictions = pd.read_csv(prediction_path)
+        importance = pd.read_csv(importance_path)
+        stations = pd.read_csv(station_path)
+
+        # Daily averages across monitoring stations.
+        predictions["target_date"] = pd.to_datetime(
+            predictions["target_date"], errors="coerce"
+        )
+        daily = (
+            predictions.dropna(subset=["target_date"])
+            .groupby("target_date", as_index=False)
+            .agg({
+                "actual_next_day_pm25": "mean",
+                "baseline_prediction": "mean",
+                "ml_prediction": "mean"
+            })
+            .sort_values("target_date")
+            .tail(180)
+        )
+
+        daily["target_date"] = daily["target_date"].dt.strftime("%Y-%m-%d")
+
+        importance = importance.sort_values(
+            "importance_mean", ascending=False
+        ).head(10)
+
+        return {
+            "test_period": {
+                "start": "2024-10-03",
+                "end": "2025-12-30",
+                "samples": int(len(predictions))
+            },
+            "metrics": {
+                "baseline": metrics.get("baseline_test_results", {}),
+                "ml": metrics.get("ml_test_results", {})
+            },
+            "daily_predictions": daily.to_dict(orient="records"),
+            "feature_importance": importance.to_dict(orient="records"),
+            "station_comparison": stations.to_dict(orient="records")
+        }
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not load Review 3 evaluation: {exc}"
+        )
+
+
 # ROUTES: STATIONS
 # ==================================================
 

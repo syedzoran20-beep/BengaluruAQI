@@ -84,7 +84,7 @@
                     </div>
                     <div class="hero-meta">
                         <span><i class="fa-solid fa-location-dot"></i> BENGALURU, KARNATAKA</span>
-                        <span><i class="fa-solid fa-layer-group"></i> 4 MONITORING LOCATIONS</span>
+                        <span><i class="fa-solid fa-layer-group"></i> 11 MONITORING LOCATIONS</span>
                     </div>
                 </div>
 
@@ -142,7 +142,11 @@
                 <article class="metric-card metric-primary">
                     <div class="metric-top"><span>CURRENT MODELLED PM2.5</span><div class="metric-icon"><i class="fa-solid fa-wind"></i></div></div>
                     <div class="metric-value"><strong id="currentPm">--</strong><span>µg/m³</span></div>
-                    <div class="metric-bottom"><span>Latest model data: <strong id="latestObservationDate">--</strong></span><span class="metric-accent">01</span></div>
+                    <div class="pm25-category" id="pm25Category" aria-live="polite">
+                        <span class="pm25-category-dot"></span>
+                        <span id="pm25CategoryText">Awaiting observation</span>
+                    </div>
+                    <div class="metric-bottom"><span>Latest observation: <strong id="latestObservationDate">--</strong></span><span class="metric-accent">01</span></div>
                     <div class="metric-progress"><span></span></div>
                 </article>
                 <article class="metric-card">
@@ -383,7 +387,65 @@
                 </article>
             </section>
 
-            <section class="about-panel" id="about">
+
+<section class="review3-section" id="review3-evaluation">
+    <div class="review3-heading">
+        <span class="section-kicker">07 / REVIEW 3 ? PERFORMANCE VALIDATION</span>
+        <h2>Model results & data-driven conclusions</h2>
+        <p>Evaluation on the untouched chronological test dataset.</p>
+        <div class="review3-period" id="review3-period">Loading test period...</div>
+    </div>
+
+    <div class="review3-metric-grid">
+        <article class="review3-card">
+            <span>PERSISTENCE MAE</span>
+            <strong id="r3-baseline-mae">--</strong>
+            <small>Lower is better</small>
+        </article>
+        <article class="review3-card">
+            <span>ML MODEL MAE</span>
+            <strong id="r3-ml-mae">--</strong>
+            <small>Lower is better</small>
+        </article>
+        <article class="review3-card">
+            <span>PERSISTENCE RMSE</span>
+            <strong id="r3-baseline-rmse">--</strong>
+            <small>Lower is better</small>
+        </article>
+        <article class="review3-card">
+            <span>ML MODEL R?</span>
+            <strong id="r3-ml-r2">--</strong>
+            <small>Higher is better</small>
+        </article>
+    </div>
+
+    <article class="review3-panel">
+        <h3>Actual vs predicted next-day PM2.5</h3>
+        <p>Daily averages across monitoring stations ? Latest 180 test dates</p>
+        <div class="review3-chart"><canvas id="r3-prediction-chart"></canvas></div>
+    </article>
+
+    <div class="review3-chart-grid">
+        <article class="review3-panel">
+            <h3>ML feature importance</h3>
+            <p>Increase in test MAE when a feature is shuffled.</p>
+            <div class="review3-chart"><canvas id="r3-importance-chart"></canvas></div>
+        </article>
+        <article class="review3-panel">
+            <h3>Station-wise MAE comparison</h3>
+            <p>Persistence baseline compared with the ML candidate.</p>
+            <div class="review3-chart"><canvas id="r3-station-chart"></canvas></div>
+        </article>
+    </div>
+
+    <article class="review3-conclusion">
+        <h3>What do the results tell us?</h3>
+        <p id="r3-conclusion">Loading evidence-based conclusions...</p>
+        <small>Feature importance indicates predictive contribution, not causation.</small>
+    </article>
+</section>
+
+<section class="about-panel" id="about">
                 <div class="about-symbol"><i class="fa-solid fa-earth-asia"></i></div>
                 <div class="about-copy"><span class="section-kicker">THE PROJECT / OUR PURPOSE</span><h2>Better data.<br><span>Clearer decisions.</span></h2><p>An academic AI and Data Science project analysing historical PM2.5 and meteorological observations across four Bengaluru monitoring stations. The platform explores pollution patterns and next-day forecasting using historical analysis and atmospheric forecasting.</p></div>
                 <div class="about-tech"><span>PYTHON</span><span>FASTAPI</span><span>SCIKIT-LEARN</span><span>CHART.JS</span></div>

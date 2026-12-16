@@ -228,12 +228,19 @@ function createAnalyticsSection() {
                 </div>
                 <div class="analytics-controls">
                     <select id="correlationStation" aria-label="Correlation station">
-                        <option value="">All stations</option>
-                        <option value="Bapuji Nagar">Bapuji Nagar</option>
-                        <option value="BTM Layout">BTM Layout</option>
-                        <option value="Hombegowda Nagar">Hombegowda Nagar</option>
-                        <option value="Peenya">Peenya</option>
-                    </select>
+    <option value="">All stations</option>
+    <option value="Bapuji Nagar">Bapuji Nagar</option>
+    <option value="BTM Layout">BTM Layout</option>
+    <option value="Hombegowda Nagar">Hombegowda Nagar</option>
+    <option value="Peenya">Peenya</option>
+    <option value="Hebbal, Bengaluru - KSPCB">Hebbal, Bengaluru - KSPCB</option>
+    <option value="Jayanagar 5th Block, Bengaluru - KSPCB">Jayanagar 5th Block, Bengaluru - KSPCB</option>
+    <option value="Jigani, Bengaluru - KSPCB">Jigani, Bengaluru - KSPCB</option>
+    <option value="Kasturi Nagar, Bengaluru - KSPCB">Kasturi Nagar, Bengaluru - KSPCB</option>
+    <option value="RVCE-Mailasandra, Bengaluru - KSPCB">RVCE-Mailasandra, Bengaluru - KSPCB</option>
+    <option value="Shivapura_Peenya, Bengaluru - KSPCB">Shivapura_Peenya, Bengaluru - KSPCB</option>
+    <option value="Silk Board, Bengaluru - KSPCB">Silk Board, Bengaluru - KSPCB</option>
+</select>
                     <select id="correlationVariable" aria-label="Weather variable">
                         <option value="temperature_mean">Temperature</option>
                         <option value="humidity_mean">Humidity</option>
@@ -350,8 +357,8 @@ function renderHistoryChart(labels, values) {
     const context = canvas.getContext("2d");
     const gradient = context.createLinearGradient(0, 0, 0, 260);
 
-    gradient.addColorStop(0, "rgba(147, 101, 245, 0.28)");
-    gradient.addColorStop(1, "rgba(147, 101, 245, 0.005)");
+    gradient.addColorStop(0, "rgba(200, 241, 105, 0.25)");
+    gradient.addColorStop(1, "rgba(200, 241, 105, 0.005)");
 
     historyChart = new Chart(canvas, {
         type: "line",
@@ -360,14 +367,14 @@ function renderHistoryChart(labels, values) {
             datasets: [{
                 label: "PM2.5 concentration",
                 data: values,
-                borderColor: "#9365f5",
+                borderColor: "#c8f169",
                 backgroundColor: gradient,
                 fill: true,
                 tension: 0.36,
                 borderWidth: 2.5,
                 pointRadius: labels.length > 90 ? 0 : 2,
                 pointHoverRadius: 5,
-                pointBackgroundColor: "#b7a5ff",
+                pointBackgroundColor: "#d9ff8b",
                 pointBorderColor: "#111c35",
                 pointBorderWidth: 2
             }]
@@ -413,6 +420,47 @@ async function loadHistory() {
 // DASHBOARD FORECAST
 // --------------------------------------------------
 
+// PM25 CATEGORY CLASSIFICATION
+function updatePM25Category(value) {
+    const badge = document.getElementById("pm25Category");
+    const label = document.getElementById("pm25CategoryText");
+
+    if (!badge || !label) return;
+
+    const pm = Number(value);
+
+    if (!Number.isFinite(pm) || pm < 0) {
+        label.textContent = "Observation unavailable";
+        badge.dataset.level = "unknown";
+        return;
+    }
+
+    let category;
+    let level;
+
+    if (pm <= 30) {
+        category = "Good";
+        level = "good";
+    } else if (pm <= 60) {
+        category = "Satisfactory";
+        level = "satisfactory";
+    } else if (pm <= 90) {
+        category = "Moderate";
+        level = "moderate";
+    } else if (pm <= 120) {
+        category = "Poor";
+        level = "poor";
+    } else if (pm <= 250) {
+        category = "Very Poor";
+        level = "very-poor";
+    } else {
+        category = "Severe";
+        level = "severe";
+    }
+
+    label.textContent = "PM2.5 level: " + category;
+    badge.dataset.level = level;
+}
 async function loadDashboard() {
     try {
         const data = await api(
@@ -420,6 +468,7 @@ async function loadDashboard() {
         );
 
         setText("currentPm", number(data.current_pm25));
+        updatePM25Category(data.current_pm25);
         setText("latestObservationDate", formatDate(data.data_date));
         const updated = data.updated_at ? new Date(data.updated_at.replace(" ", "T")) : null;
         setText("forecastUpdated", updated && !Number.isNaN(updated.getTime())
@@ -1223,7 +1272,7 @@ function updateCorrelationChart() {
                 label: "Daily observations",
                 data: validPoints,
                 backgroundColor: "rgba(147,101,245,.65)",
-                borderColor: "#9365f5",
+                borderColor: "#c8f169",
                 pointRadius: 3,
                 pointHoverRadius: 6
             }]
@@ -1635,6 +1684,175 @@ function setupNavigation() {
 }
 
 // --------------------------------------------------
+
+// --------------------------------------------------
+// REVIEW 3: HELD-OUT MODEL EVALUATION
+// --------------------------------------------------
+
+let r3PredictionChart = null;
+let r3ImportanceChart = null;
+let r3StationChart = null;
+
+async function loadReview3Evaluation() {
+    try {
+        const data = await api("/api/review3/evaluation");
+
+        // REVIEW 3 CHART THEME
+        Chart.defaults.color = "#a4b39e";
+        Chart.defaults.borderColor = "rgba(190,215,180,.10)";
+        Chart.defaults.font.family = "Space Grotesk, sans-serif";
+        Chart.defaults.font.size = 10;
+        const baseline = data.metrics?.baseline || {};
+        const ml = data.metrics?.ml || {};
+
+        const fmt = (value, digits = 3) =>
+            Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "--";
+
+        setText("r3-baseline-mae", fmt(baseline.MAE));
+        setText("r3-ml-mae", fmt(ml.MAE));
+        setText("r3-baseline-rmse", fmt(baseline.RMSE));
+        setText("r3-ml-r2", fmt(ml.R2));
+
+        setText(
+            "review3-period",
+            `${data.test_period.start} to ${data.test_period.end} ? ${data.test_period.samples.toLocaleString()} test samples`
+        );
+
+        const daily = data.daily_predictions || [];
+        const importance = data.feature_importance || [];
+        const stations = data.station_comparison || [];
+
+        if (typeof Chart === "undefined") {
+            throw new Error("Chart.js is unavailable.");
+        }
+
+        if (r3PredictionChart) r3PredictionChart.destroy();
+        if (r3ImportanceChart) r3ImportanceChart.destroy();
+        if (r3StationChart) r3StationChart.destroy();
+
+        r3PredictionChart = new Chart(
+            document.getElementById("r3-prediction-chart"),
+            {
+                type: "line",
+                data: {
+                    labels: daily.map(x => x.target_date),
+                    datasets: [
+                        {
+                            label: "Actual PM2.5",
+                            borderColor: "#c8f169",
+                            backgroundColor: "rgba(200,241,105,.10)",
+                            borderWidth: 2.5,
+                            data: daily.map(x => x.actual_next_day_pm25),
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.25
+                        },
+                        {
+                            label: "Persistence baseline",
+                            borderColor: "#72c7a3",
+                            backgroundColor: "rgba(114,199,163,.08)",
+                            borderDash: [6, 4],
+                            data: daily.map(x => x.baseline_prediction),
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.25
+                        },
+                        {
+                            label: "ML prediction",
+                            borderColor: "#8eaeff",
+                            backgroundColor: "rgba(142,174,255,.08)",
+                            borderDash: [3, 3],
+                            data: daily.map(x => x.ml_prediction),
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.25
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        x: { ticks: { maxTicksLimit: 10, maxRotation: 0 } },
+                        y: { title: { display: true, text: "PM2.5 (?g/m?)" } }
+                    }
+                }
+            }
+        );
+
+        r3ImportanceChart = new Chart(
+            document.getElementById("r3-importance-chart"),
+            {
+                type: "bar",
+                data: {
+                    labels: importance.map(x => x.feature),
+                    datasets: [{
+                        label: "Increase in MAE",
+                        backgroundColor: "rgba(200,241,105,.72)",
+                        hoverBackgroundColor: "#d9ff8b",
+                        borderRadius: 5,
+                        barThickness: 15,
+                        data: importance.map(x => x.importance_mean)
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            }
+        );
+
+        r3StationChart = new Chart(
+            document.getElementById("r3-station-chart"),
+            {
+                type: "bar",
+                data: {
+                    labels: stations.map(x => x.station),
+                    datasets: [
+                        {
+                            label: "Persistence MAE",
+                            backgroundColor: "rgba(114,199,163,.78)",
+                            borderRadius: 4,
+                            data: stations.map(x => x.baseline_mae)
+                        },
+                        {
+                            label: "ML MAE",
+                            backgroundColor: "rgba(200,241,105,.78)",
+                            borderRadius: 4,
+                            data: stations.map(x => x.ml_mae)
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            }
+        );
+
+        const winner = Number(baseline.MAE) < Number(ml.MAE)
+            ? "The persistence baseline"
+            : "The ML model";
+
+        setText(
+            "r3-conclusion",
+            `${winner} achieved the lower test MAE. Persistence: MAE ${fmt(baseline.MAE)}, RMSE ${fmt(baseline.RMSE)}, R? ${fmt(baseline.R2)}. ` +
+            `HistGradientBoosting: MAE ${fmt(ml.MAE)}, RMSE ${fmt(ml.RMSE)}, R? ${fmt(ml.R2)}. ` +
+            `Current PM2.5 was the most influential ML feature in the post-hoc permutation importance analysis. ` +
+            `These results show that a simple persistence forecast can outperform the trained ML candidate on this held-out test period.`
+        );
+
+    } catch (error) {
+        console.error("Review 3 evaluation error:", error);
+        setText("review3-period", "Evaluation data could not be loaded.");
+        setText("r3-conclusion", error.message);
+    }
+}
+
 // INITIALIZATION
 // --------------------------------------------------
 
@@ -1653,6 +1871,7 @@ function initializeDashboard() {
     loadDashboard();
     loadHistory();
     loadModelMetrics();
+    loadReview3Evaluation();
     loadStationOverview();
 
     loadAnalyticsOverview();
@@ -1676,6 +1895,3 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCurrentDate();
     setInterval(updateCurrentDate, 60000);
 });
-
-
-

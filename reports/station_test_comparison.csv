@@ -1,0 +1,12 @@
+station,samples,baseline_mae,ml_mae
+BTM Layout,422,2.89,4.454
+Bapuji Nagar,353,7.075,8.736
+"Hebbal, Bengaluru - KSPCB",379,7.281,8.779
+Hombegowda Nagar,394,5.353,6.59
+"Jayanagar 5th Block, Bengaluru - KSPCB",333,7.28,8.008
+"Jigani, Bengaluru - KSPCB",324,7.239,7.973
+"Kasturi Nagar, Bengaluru - KSPCB",255,1.986,5.106
+Peenya,357,3.318,5.034
+"RVCE-Mailasandra, Bengaluru - KSPCB",230,3.724,6.677
+"Shivapura_Peenya, Bengaluru - KSPCB",237,5.161,6.335
+"Silk Board, Bengaluru - KSPCB",304,6.843,10.121

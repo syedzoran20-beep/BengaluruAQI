@@ -1469,3 +1469,704 @@ button, select { font: inherit; }
     }
 }
 
+
+
+/* REVIEW 3 MODEL EVALUATION */
+.review3-section {
+    margin: 30px 0;
+    display: grid;
+    gap: 18px;
+}
+.review3-heading h2 {
+    margin: 8px 0;
+}
+.review3-heading p,
+.review3-panel p {
+    color: var(--muted, #aab6a8);
+    font-size: 13px;
+}
+.review3-period {
+    margin-top: 12px;
+    font-size: 12px;
+    opacity: .8;
+}
+.review3-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.review3-card,
+.review3-panel,
+.review3-conclusion {
+    padding: 20px;
+    border: 1px solid rgba(160, 190, 160, .18);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .025);
+}
+.review3-card span,
+.review3-card small {
+    display: block;
+    font-size: 10px;
+    opacity: .75;
+}
+.review3-card strong {
+    display: block;
+    margin: 10px 0;
+    font-size: 26px;
+}
+.review3-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.review3-panel h3,
+.review3-conclusion h3 {
+    margin-top: 0;
+}
+.review3-chart {
+    position: relative;
+    height: 310px;
+    margin-top: 15px;
+}
+.review3-conclusion p {
+    line-height: 1.8;
+}
+.review3-conclusion small {
+    opacity: .7;
+}
+@media (max-width: 850px) {
+    .review3-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .review3-chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 480px) {
+    .review3-metric-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .review3-card,
+    .review3-panel,
+    .review3-conclusion {
+        padding: 14px;
+    }
+}
+
+
+
+/* ==================================================
+   REVIEW 3 PREMIUM POLISH V2
+   Bengaluru Air Quality Forecasting
+   ================================================== */
+
+.review3-section {
+    position: relative;
+    isolation: isolate;
+    margin: 48px 0 35px;
+    padding: 30px;
+    gap: 22px;
+    border: 1px solid rgba(200,241,105,.13);
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgba(200,241,105,.095), transparent 36%),
+        radial-gradient(ellipse at 0% 45%, rgba(75,140,100,.075), transparent 42%),
+        linear-gradient(145deg,#17221a 0%,#111913 52%,#151e17 100%);
+    box-shadow: 0 24px 70px rgba(0,0,0,.23);
+}
+
+.review3-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 7%;
+    right: 7%;
+    height: 1px;
+    background: linear-gradient(90deg,transparent,rgba(200,241,105,.65),transparent);
+    pointer-events: none;
+}
+
+.review3-section::after {
+    content: "MODEL INTELLIGENCE";
+    position: absolute;
+    top: 31px;
+    right: 30px;
+    color: rgba(200,241,105,.22);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+.review3-heading {
+    position: relative;
+    padding: 8px 0 15px;
+    border-bottom: 1px solid rgba(255,255,255,.075);
+}
+
+.review3-heading .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #c8f169;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.review3-heading .section-kicker::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c8f169;
+    box-shadow: 0 0 13px rgba(200,241,105,.8);
+}
+
+.review3-heading h2 {
+    color: #f0f5eb;
+    font: 600 clamp(24px,3vw,34px)/1.2 var(--display);
+    letter-spacing: -1.1px;
+    margin: 15px 0 8px;
+}
+
+.review3-heading p {
+    color: #93a18f;
+    font-size: 12px;
+    margin: 0;
+}
+
+.review3-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    padding: 8px 12px;
+    border: 1px solid rgba(200,241,105,.16);
+    border-radius: 7px;
+    background: rgba(200,241,105,.055);
+    color: #c8d9bd;
+    font-size: 10px;
+    letter-spacing: .35px;
+}
+
+.review3-period::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c8f169;
+    box-shadow: 0 0 9px #c8f169;
+}
+
+.review3-metric-grid {
+    gap: 14px;
+}
+
+.review3-card {
+    position: relative;
+    min-height: 137px;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(200,241,105,.12);
+    border-radius: 13px;
+    background: linear-gradient(145deg,rgba(42,59,43,.82),rgba(24,35,27,.96));
+    box-shadow: inset 0 1px rgba(255,255,255,.035), 0 9px 25px rgba(0,0,0,.13);
+    transition: transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+
+.review3-card::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    right: -40px;
+    bottom: -52px;
+    border-radius: 50%;
+    background: rgba(200,241,105,.10);
+    filter: blur(17px);
+    pointer-events: none;
+}
+
+.review3-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(200,241,105,.4);
+    box-shadow: 0 12px 30px rgba(0,0,0,.22),0 0 22px rgba(200,241,105,.055);
+}
+
+.review3-card span {
+    position: relative;
+    color: #a2b19d;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.review3-card strong {
+    position: relative;
+    color: #d5f58d;
+    font: 600 clamp(27px,3vw,35px)/1.1 var(--display);
+    letter-spacing: -1.3px;
+    margin: 16px 0 9px;
+}
+
+.review3-card small {
+    color: #80917d;
+    font-size: 9px;
+}
+
+.review3-card:nth-child(2) strong {
+    color: #f0bd83;
+}
+
+.review3-card:nth-child(3) strong {
+    color: #91d8bb;
+}
+
+.review3-card:nth-child(4) strong {
+    color: #a5c7ff;
+}
+
+.review3-panel {
+    position: relative;
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid rgba(180,205,170,.12);
+    border-radius: 15px;
+    background:
+        linear-gradient(145deg,rgba(35,49,37,.94),rgba(22,31,24,.98));
+    box-shadow: inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.13);
+    transition: border-color .25s ease,transform .25s ease;
+}
+
+.review3-panel:hover {
+    border-color: rgba(200,241,105,.27);
+}
+
+.review3-panel h3,
+.review3-conclusion h3 {
+    color: #e8f0e2;
+    font: 600 16px var(--display);
+    letter-spacing: -.3px;
+    margin-bottom: 7px;
+}
+
+.review3-panel p {
+    color: #859483;
+    font-size: 10px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.review3-chart {
+    height: 335px;
+    margin-top: 20px;
+    padding: 12px 4px 0;
+    border-top: 1px solid rgba(255,255,255,.055);
+}
+
+.review3-chart-grid {
+    gap: 18px;
+}
+
+.review3-chart-grid .review3-chart {
+    height: 315px;
+}
+
+.review3-conclusion {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 28px;
+    border: 1px solid rgba(200,241,105,.24);
+    border-radius: 15px;
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(200,241,105,.12),transparent 48%),
+        linear-gradient(115deg,#253727,#19271d 70%);
+}
+
+.review3-conclusion::before {
+    content: "INSIGHT";
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: rgba(200,241,105,.12);
+    color: #c8f169;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.review3-conclusion h3 {
+    font-size: 19px;
+}
+
+.review3-conclusion p {
+    max-width: 950px;
+    color: #c0cdb9;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.review3-conclusion small {
+    display: block;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: #879783;
+    font-size: 9px;
+    line-height: 1.7;
+}
+
+@media(max-width:850px) {
+    .review3-section {
+        padding: 20px;
+    }
+    .review3-section::after {
+        display: none;
+    }
+    .review3-metric-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .review3-section {
+        padding: 14px;
+        margin-top: 28px;
+        border-radius: 14px;
+    }
+    .review3-card {
+        min-height: 115px;
+        padding: 14px;
+    }
+    .review3-panel {
+        padding: 15px;
+    }
+    .review3-chart,
+    .review3-chart-grid .review3-chart {
+        height: 260px;
+    }
+    .review3-conclusion {
+        padding: 19px;
+    }
+}
+
+/* ==========================================================
+   BENGALURU AQI — GLOBAL PREMIUM DASHBOARD DESIGN
+   ========================================================== */
+
+:root {
+    --ui-accent: #c8f169;
+    --ui-accent-soft: rgba(200, 241, 105, 0.12);
+    --ui-border: rgba(185, 215, 174, 0.13);
+    --ui-text: #edf5e9;
+    --ui-muted: #9bad9e;
+    --ui-surface: #19251c;
+    --ui-surface-hover: #223328;
+}
+
+/* Smooth page appearance */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Navigation */
+
+nav,
+.navbar,
+.topbar,
+header {
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.navbar,
+.topbar {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+nav a,
+.navbar a,
+.sidebar a {
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+nav a:hover,
+.navbar a:hover,
+.sidebar a:hover {
+    color: var(--ui-accent);
+}
+
+/* Dashboard cards */
+
+.card,
+.dashboard-card,
+.metric-card,
+.stat-card,
+.station-card,
+.panel,
+.chart-card {
+    border: 1px solid var(--ui-border);
+    border-radius: 17px;
+    transition:
+        transform 0.23s ease,
+        border-color 0.23s ease,
+        box-shadow 0.23s ease;
+}
+
+.card:hover,
+.dashboard-card:hover,
+.metric-card:hover,
+.stat-card:hover,
+.station-card:hover,
+.panel:hover,
+.chart-card:hover {
+    border-color: rgba(200, 241, 105, 0.32);
+    box-shadow: 0 13px 32px rgba(0, 0, 0, 0.17);
+}
+
+/* Headings */
+
+h1, h2, h3, h4 {
+    letter-spacing: -0.35px;
+}
+
+h1 {
+    font-weight: 800;
+}
+
+h2 {
+    font-weight: 750;
+}
+
+/* Buttons */
+
+button,
+.btn,
+.button,
+a.btn {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+button:hover,
+.btn:hover,
+.button:hover,
+a.btn:hover {
+    transform: translateY(-2px);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+}
+
+/* Form controls */
+
+input,
+select,
+textarea {
+    border-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: rgba(200, 241, 105, 0.65);
+    box-shadow: 0 0 0 3px rgba(200, 241, 105, 0.09);
+}
+
+/* Charts */
+
+canvas {
+    max-width: 100%;
+}
+
+.chart-container,
+.chart-wrapper,
+.chart-box {
+    min-width: 0;
+    border-radius: 15px;
+}
+
+/* Tables */
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+th {
+    font-weight: 750;
+    letter-spacing: 0.35px;
+}
+
+td, th {
+    padding: 12px 14px;
+}
+
+tbody tr {
+    transition: background 0.18s ease;
+}
+
+tbody tr:hover {
+    background: rgba(200, 241, 105, 0.045);
+}
+
+/* Status badges */
+
+.badge,
+.status-badge,
+.status,
+.tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 30px;
+    font-weight: 700;
+}
+
+/* Map and station visual containers */
+
+#map,
+.map-container,
+.station-map,
+.leaflet-container {
+    border-radius: 17px;
+    overflow: hidden;
+}
+
+.station-card,
+.metric-card,
+.dashboard-card {
+    min-width: 0;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #111a14;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #405b43;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #78994e;
+}
+
+/* Selection */
+
+::selection {
+    background: rgba(200, 241, 105, 0.3);
+    color: #ffffff;
+}
+
+/* Responsive safety */
+
+img,
+svg,
+canvas {
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .card,
+    .dashboard-card,
+    .metric-card,
+    .stat-card,
+    .station-card,
+    .panel,
+    .chart-card {
+        border-radius: 14px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+
+/* PM2.5 OBSERVATION CATEGORY */
+
+.pm25-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    margin-top: 13px;
+    padding: 8px 13px;
+    border: 1px solid rgba(200, 241, 105, 0.25);
+    border-radius: 30px;
+    background: rgba(200, 241, 105, 0.08);
+    color: #d9f5a7;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.pm25-category-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9bad9e;
+    box-shadow: 0 0 9px currentColor;
+}
+
+.pm25-category[data-level="good"] .pm25-category-dot {
+    background: #79d99a;
+}
+
+.pm25-category[data-level="satisfactory"] .pm25-category-dot {
+    background: #c8f169;
+}
+
+.pm25-category[data-level="moderate"] .pm25-category-dot {
+    background: #f0c66a;
+}
+
+.pm25-category[data-level="poor"] .pm25-category-dot {
+    background: #f49b62;
+}
+
+.pm25-category[data-level="very-poor"] .pm25-category-dot {
+    background: #e97878;
+}
+
+.pm25-category[data-level="severe"] .pm25-category-dot {
+    background: #bd82df;
+}
+
