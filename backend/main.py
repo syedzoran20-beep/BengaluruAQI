@@ -1,4 +1,3 @@
-
 import io
 import json
 import re
@@ -487,13 +486,101 @@ def dashboard(
         }
 
     except Exception as error:
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "Could not retrieve current Bengaluru air-quality data: "
-                f"{error}"
+        # FALLBACK: Use local historical datasets when external APIs fail
+
+        historical_rows = pollution_df[
+            pollution_df["station"] == station
+        ].sort_values("date")
+
+        if historical_rows.empty:
+            raise HTTPException(
+                status_code=404,
+                detail="No historical readings available for this station."
             )
-        )
+
+        # Latest available historical pollution reading
+        latest = historical_rows.iloc[-1]
+
+        historical_pm25 = safe_float(latest["pm25"])
+        historical_date = pd.to_datetime(latest["date"])
+
+        # Persistence baseline, not the trained ML model
+        fallback_prediction = historical_pm25
+
+        # Get historical weather information safely
+        if not weather_df.empty:
+            weather_row = weather_df.sort_values("date").iloc[-1]
+
+            temperature = safe_float(
+                weather_row.get("temperature_mean")
+            )
+            humidity = safe_float(
+                weather_row.get("humidity_mean")
+            )
+            wind_speed = safe_float(
+                weather_row.get("wind_speed_mean")
+            )
+            precipitation = safe_float(
+                weather_row.get("precipitation_total")
+            )
+            surface_pressure = safe_float(
+                weather_row.get("surface_pressure_mean")
+            )
+            weather_updated_at = str(weather_row["date"])
+
+        else:
+            temperature = None
+            humidity = None
+            wind_speed = None
+            precipitation = None
+            surface_pressure = None
+            weather_updated_at = None
+
+        return {
+            "station": station,
+            "data_date": str(historical_date.date()),
+            "updated_at": str(historical_date),
+            "target_date": str(
+                historical_date + pd.Timedelta(days=1)
+            ),
+
+            "current_pm25": historical_pm25,
+            "predicted_pm25": fallback_prediction,
+            "prediction_lower": fallback_prediction,
+            "prediction_upper": fallback_prediction,
+
+            "prediction_method": "Historical persistence baseline",
+            "risk_status": pm25_category(fallback_prediction),
+
+            "temperature": temperature,
+            "humidity": humidity,
+            "wind_speed": wind_speed,
+            "precipitation": precipitation,
+            "apparent_temperature": None,
+            "surface_pressure": surface_pressure,
+            "wind_direction": None,
+            "wind_gusts": None,
+            "cloud_cover": None,
+            "weather_code": None,
+            "rain": None,
+            "showers": None,
+
+            "weather_updated_at": weather_updated_at,
+            "hourly_weather": [],
+            "daily_weather": [],
+
+            "weather_source": "Historical weather dataset",
+            "forecast_note": (
+                "External air-quality service unavailable. "
+                "Showing historical observations and a simple "
+                "persistence baseline, not a live forecast."
+            ),
+
+            "data_source": "Local historical pollution dataset",
+            "live_data": False,
+            "fallback_mode": True,
+            "fallback_reason": str(error)
+        }
 
 
 # ==================================================
@@ -591,8 +678,6 @@ def model_metrics():
 
 
 # ==================================================
-
-# ==================================================
 # ROUTES: REVIEW 3 MODEL EVALUATION
 # ==================================================
 
@@ -604,6 +689,7 @@ def review3_evaluation():
 
     required = [prediction_path, importance_path, station_path]
     missing = [str(p.name) for p in required if not p.exists()]
+
     if missing:
         raise HTTPException(
             status_code=503,
@@ -615,10 +701,10 @@ def review3_evaluation():
         importance = pd.read_csv(importance_path)
         stations = pd.read_csv(station_path)
 
-        # Daily averages across monitoring stations.
         predictions["target_date"] = pd.to_datetime(
             predictions["target_date"], errors="coerce"
         )
+
         daily = (
             predictions.dropna(subset=["target_date"])
             .groupby("target_date", as_index=False)
@@ -631,7 +717,9 @@ def review3_evaluation():
             .tail(180)
         )
 
-        daily["target_date"] = daily["target_date"].dt.strftime("%Y-%m-%d")
+        daily["target_date"] = daily["target_date"].dt.strftime(
+            "%Y-%m-%d"
+        )
 
         importance = importance.sort_values(
             "importance_mean", ascending=False
@@ -651,6 +739,7 @@ def review3_evaluation():
             "feature_importance": importance.to_dict(orient="records"),
             "station_comparison": stations.to_dict(orient="records")
         }
+
     except Exception as exc:
         raise HTTPException(
             status_code=500,
@@ -658,6 +747,7 @@ def review3_evaluation():
         )
 
 
+# ==================================================
 # ROUTES: STATIONS
 # ==================================================
 
@@ -667,7 +757,6 @@ def stations():
 
     for station, group in pollution_df.groupby("station"):
         group = group.sort_values("date")
-
         latest = group.iloc[-1]
 
         result.append({
@@ -1109,10 +1198,8 @@ def data_quality():
 
         if days_since_latest <= 3:
             freshness_status = "recent"
-
         elif days_since_latest <= 14:
             freshness_status = "delayed"
-
         else:
             freshness_status = "historical"
 
@@ -1265,16 +1352,28 @@ ANOMALY_METHODOLOGY = {
 
 def generate_anomaly_reports(station=None):
     """Generate the existing explainable historical PM2.5 anomaly reports."""
+
     if pollution_df.empty:
-        raise HTTPException(status_code=404, detail="No pollution records available")
+        raise HTTPException(
+            status_code=404,
+            detail="No pollution records available"
+        )
 
     all_pollution = pollution_df.copy()
-    all_pollution["pm25"] = pd.to_numeric(all_pollution["pm25"], errors="coerce")
-    all_pollution = all_pollution.dropna(subset=["date", "station", "pm25"])
+    all_pollution["pm25"] = pd.to_numeric(
+        all_pollution["pm25"],
+        errors="coerce"
+    )
+
+    all_pollution = all_pollution.dropna(
+        subset=["date", "station", "pm25"]
+    )
 
     if station:
         validate_station(station)
-        analysis_pollution = all_pollution[all_pollution["station"] == station].copy()
+        analysis_pollution = all_pollution[
+            all_pollution["station"] == station
+        ].copy()
     else:
         analysis_pollution = all_pollution.copy()
 
@@ -1284,15 +1383,23 @@ def generate_anomaly_reports(station=None):
     }
 
     weather_columns = [
-        "temperature_mean", "humidity_mean",
-        "wind_speed_mean", "precipitation_total"
+        "temperature_mean",
+        "humidity_mean",
+        "wind_speed_mean",
+        "precipitation_total"
     ]
+
     weather = weather_df.copy()
+
     for column in weather_columns:
         if column in weather.columns:
-            weather[column] = pd.to_numeric(weather[column], errors="coerce")
+            weather[column] = pd.to_numeric(
+                weather[column],
+                errors="coerce"
+            )
 
     weather_lookup = {}
+
     if not weather.empty:
         for _, row in weather.iterrows():
             weather_lookup[row["date"]] = row
@@ -1312,20 +1419,41 @@ def generate_anomaly_reports(station=None):
 
             current_value = float(current["pm25"])
             baseline = float(baseline_values.median())
+
             if baseline <= 0:
                 continue
 
             difference = current_value - baseline
+
             if difference <= 0:
                 continue
 
-            percentage_change = (difference / baseline) * 100
-            deviations = (baseline_values - baseline).abs()
-            mad = float(deviations.median())
-            robust_z = (0.6745 * difference / mad) if mad > 0 else (999.0 if difference >= 15 else 0.0)
+            percentage_change = (
+                difference / baseline
+            ) * 100
 
-            percentage_rule = percentage_change >= 50 and difference >= 15
-            statistical_rule = robust_z >= 3.5 and difference >= 10
+            deviations = (
+                baseline_values - baseline
+            ).abs()
+
+            mad = float(deviations.median())
+
+            robust_z = (
+                0.6745 * difference / mad
+                if mad > 0
+                else (999.0 if difference >= 15 else 0.0)
+            )
+
+            percentage_rule = (
+                percentage_change >= 50
+                and difference >= 15
+            )
+
+            statistical_rule = (
+                robust_z >= 3.5
+                and difference >= 10
+            )
+
             if not (percentage_rule or statistical_rule):
                 continue
 
@@ -1333,22 +1461,37 @@ def generate_anomaly_reports(station=None):
             date_text = date_string(observation_date)
             area_rises = []
 
-            # Keep all stations available for same-date context even when a station filter is used.
             for other_name, other_group in station_groups.items():
                 if other_name == station_name:
                     continue
 
-                other_history = other_group[other_group["date"] < observation_date].tail(7)
-                other_today = other_group[other_group["date"] == observation_date]
+                other_history = other_group[
+                    other_group["date"] < observation_date
+                ].tail(7)
+
+                other_today = other_group[
+                    other_group["date"] == observation_date
+                ]
+
                 if len(other_history) < 5 or other_today.empty:
                     continue
 
-                other_baseline = float(other_history["pm25"].median())
-                other_value = float(other_today.iloc[0]["pm25"])
+                other_baseline = float(
+                    other_history["pm25"].median()
+                )
+
+                other_value = float(
+                    other_today.iloc[0]["pm25"]
+                )
+
                 if other_baseline <= 0:
                     continue
 
-                other_change = ((other_value - other_baseline) / other_baseline) * 100
+                other_change = (
+                    (other_value - other_baseline)
+                    / other_baseline
+                ) * 100
+
                 if other_change >= 30:
                     area_rises.append({
                         "station": other_name,
@@ -1357,19 +1500,35 @@ def generate_anomaly_reports(station=None):
                     })
 
             weather_context = {}
-            weather_row = weather_lookup.get(observation_date)
+
+            weather_row = weather_lookup.get(
+                observation_date
+            )
+
             if weather_row is not None:
                 for column in weather_columns:
                     if column in weather_row.index:
-                        weather_context[column] = safe_float(weather_row[column])
+                        weather_context[column] = safe_float(
+                            weather_row[column]
+                        )
 
-            # These are project-specific triage levels, not official CPCB AQI categories.
             if current_value >= 150 and difference >= 25:
                 severity = "critical"
-            elif current_value >= 90 and difference >= 20 and (percentage_change >= 50 or robust_z >= 3.5):
+
+            elif (
+                current_value >= 90
+                and difference >= 20
+                and (percentage_change >= 50 or robust_z >= 3.5)
+            ):
                 severity = "high"
-            elif current_value >= 60 and difference >= 15 and (percentage_change >= 50 or robust_z >= 3.5):
+
+            elif (
+                current_value >= 60
+                and difference >= 15
+                and (percentage_change >= 50 or robust_z >= 3.5)
+            ):
                 severity = "medium"
+
             else:
                 severity = "moderate"
 
@@ -1390,17 +1549,38 @@ def generate_anomaly_reports(station=None):
             wind = weather_context.get("wind_speed_mean")
             humidity = weather_context.get("humidity_mean")
             rainfall = weather_context.get("precipitation_total")
-            if wind is not None:
-                explanations.append(f"Recorded daily mean wind speed was {wind} km/h. Wind conditions can influence pollutant dispersion.")
-            if humidity is not None:
-                explanations.append(f"Recorded daily mean humidity was {humidity}%.")
-            if rainfall is not None:
-                explanations.append(f"Recorded daily precipitation was {rainfall} mm.")
 
-            station_key = str(current.get("station_key", station_name))
-            report_id = f"ANOM-{station_key}-{observation_date.strftime('%Y%m%d')}"
+            if wind is not None:
+                explanations.append(
+                    f"Recorded daily mean wind speed was {wind} km/h. Wind conditions can influence pollutant dispersion."
+                )
+
+            if humidity is not None:
+                explanations.append(
+                    f"Recorded daily mean humidity was {humidity}%."
+                )
+
+            if rainfall is not None:
+                explanations.append(
+                    f"Recorded daily precipitation was {rainfall} mm."
+                )
+
+            station_key = str(
+                current.get("station_key", station_name)
+            )
+
+            report_id = (
+                f"ANOM-{station_key}-"
+                f"{observation_date.strftime('%Y%m%d')}"
+            )
+
             reading_count = current.get("reading_count")
-            reading_count = int(reading_count) if pd.notna(reading_count) else None
+
+            reading_count = (
+                int(reading_count)
+                if pd.notna(reading_count)
+                else None
+            )
 
             reports.append({
                 "report_id": report_id,
@@ -1435,47 +1615,111 @@ def generate_anomaly_reports(station=None):
                 )
             })
 
-    reports.sort(key=lambda item: (item["date"], item["increase_percent"]), reverse=True)
+    reports.sort(
+        key=lambda item: (
+            item["date"],
+            item["increase_percent"]
+        ),
+        reverse=True
+    )
+
     return reports
 
 
 def _parse_report_date(value, field_name):
-    parsed = pd.to_datetime(value, errors="coerce")
+    parsed = pd.to_datetime(
+        value,
+        errors="coerce"
+    )
+
     if pd.isna(parsed):
-        raise HTTPException(status_code=400, detail=f"Invalid {field_name}. Use YYYY-MM-DD.")
-    # Enforce an unambiguous ISO calendar date.
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid {field_name}. Use YYYY-MM-DD."
+        )
+
     normalized = parsed.strftime("%Y-%m-%d")
+
     if str(value) != normalized:
-        raise HTTPException(status_code=400, detail=f"Invalid {field_name}. Use YYYY-MM-DD.")
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid {field_name}. Use YYYY-MM-DD."
+        )
+
     return normalized
 
 
-def filter_anomaly_reports(reports, date=None, start_date=None, end_date=None, severity=None):
+def filter_anomaly_reports(
+    reports,
+    date=None,
+    start_date=None,
+    end_date=None,
+    severity=None
+):
     """Filter generated reports after baseline analysis has completed."""
-    if date and (start_date or end_date):
-        raise HTTPException(status_code=400, detail="Use either date or a date range, not both.")
 
-    start_text = _parse_report_date(start_date, "start_date") if start_date else None
-    end_text = _parse_report_date(end_date, "end_date") if end_date else None
+    if date and (start_date or end_date):
+        raise HTTPException(
+            status_code=400,
+            detail="Use either date or a date range, not both."
+        )
+
+    start_text = (
+        _parse_report_date(start_date, "start_date")
+        if start_date else None
+    )
+
+    end_text = (
+        _parse_report_date(end_date, "end_date")
+        if end_date else None
+    )
 
     if date:
         target = _parse_report_date(date, "date")
-        reports = [report for report in reports if report["date"] == target]
+
+        reports = [
+            report for report in reports
+            if report["date"] == target
+        ]
 
     if start_text:
-        reports = [report for report in reports if report["date"] >= start_text]
+        reports = [
+            report for report in reports
+            if report["date"] >= start_text
+        ]
+
     if end_text:
-        reports = [report for report in reports if report["date"] <= end_text]
+        reports = [
+            report for report in reports
+            if report["date"] <= end_text
+        ]
 
     if start_text and end_text and start_text > end_text:
-        raise HTTPException(status_code=400, detail="start_date cannot be after end_date.")
+        raise HTTPException(
+            status_code=400,
+            detail="start_date cannot be after end_date."
+        )
 
     if severity:
         severity = severity.lower()
-        allowed = {"moderate", "medium", "high", "critical"}
+
+        allowed = {
+            "moderate",
+            "medium",
+            "high",
+            "critical"
+        }
+
         if severity not in allowed:
-            raise HTTPException(status_code=400, detail="Invalid severity. Use moderate, medium, high or critical.")
-        reports = [report for report in reports if report["severity"] == severity]
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid severity. Use moderate, medium, high or critical."
+            )
+
+        reports = [
+            report for report in reports
+            if report["severity"] == severity
+        ]
 
     return reports
 
@@ -1494,13 +1738,25 @@ def pollution_anomalies(
         validate_station(station)
 
     reports = generate_anomaly_reports(station)
-    reports = filter_anomaly_reports(reports, date, start_date, end_date, severity)
+
+    reports = filter_anomaly_reports(
+        reports,
+        date,
+        start_date,
+        end_date,
+        severity
+    )
+
     total = len(reports)
     page = reports[offset:offset + limit]
 
     return {
-        "generated_at": pd.Timestamp.now(tz="Asia/Kolkata").isoformat(),
-        "data_as_of_date": date_string(pollution_df["date"].max()),
+        "generated_at": pd.Timestamp.now(
+            tz="Asia/Kolkata"
+        ).isoformat(),
+        "data_as_of_date": date_string(
+            pollution_df["date"].max()
+        ),
         "data_type": "Historical observations",
         "total_anomalies": total,
         "returned_reports": page,
@@ -1522,37 +1778,91 @@ def anomaly_daily_summary(
     station: str = Query(None)
 ):
     """Return every calendar day in range, including days with zero anomalies."""
+
     if pollution_df.empty:
-        raise HTTPException(status_code=404, detail="No pollution records available")
+        raise HTTPException(
+            status_code=404,
+            detail="No pollution records available"
+        )
+
     if station:
         validate_station(station)
 
-    first_text = _parse_report_date(start_date, "start_date") if start_date else date_string(pollution_df["date"].min())
-    last_text = _parse_report_date(end_date, "end_date") if end_date else date_string(pollution_df["date"].max())
+    first_text = (
+        _parse_report_date(start_date, "start_date")
+        if start_date
+        else date_string(pollution_df["date"].min())
+    )
+
+    last_text = (
+        _parse_report_date(end_date, "end_date")
+        if end_date
+        else date_string(pollution_df["date"].max())
+    )
 
     first_date = pd.Timestamp(first_text)
     last_date = pd.Timestamp(last_text)
+
     if first_date > last_date:
-        raise HTTPException(status_code=400, detail="start_date cannot be after end_date.")
+        raise HTTPException(
+            status_code=400,
+            detail="start_date cannot be after end_date."
+        )
+
     if (last_date - first_date).days > 3660:
-        raise HTTPException(status_code=400, detail="Requested date range is too large (maximum 10 years).")
+        raise HTTPException(
+            status_code=400,
+            detail="Requested date range is too large (maximum 10 years)."
+        )
 
     reports = generate_anomaly_reports(station)
-    reports = [r for r in reports if first_text <= r["date"] <= last_text]
+
+    reports = [
+        report for report in reports
+        if first_text <= report["date"] <= last_text
+    ]
 
     by_date = {}
+
     for report in reports:
         day = report["date"]
+
         if day not in by_date:
-            by_date[day] = {"total_anomalies": 0, "moderate": 0, "medium": 0, "high": 0, "critical": 0}
+            by_date[day] = {
+                "total_anomalies": 0,
+                "moderate": 0,
+                "medium": 0,
+                "high": 0,
+                "critical": 0
+            }
+
         by_date[day]["total_anomalies"] += 1
         by_date[day][report["severity"]] += 1
 
     daily = []
-    for day in pd.date_range(first_date, last_date, freq="D"):
+
+    for day in pd.date_range(
+        first_date,
+        last_date,
+        freq="D"
+    ):
         day_text = day.strftime("%Y-%m-%d")
-        counts = by_date.get(day_text, {"total_anomalies": 0, "moderate": 0, "medium": 0, "high": 0, "critical": 0})
-        daily.append({"date": day_text, **counts})
+
+        counts = by_date.get(
+            day_text,
+            {
+                "total_anomalies": 0,
+                "moderate": 0,
+                "medium": 0,
+                "high": 0,
+                "critical": 0
+            }
+        )
+
+        daily.append({
+            "date": day_text,
+            **counts
+        })
 
     return {
         "start_date": first_text,
@@ -1569,28 +1879,56 @@ def anomaly_daily_summary(
 # ==================================================
 
 ANOMALY_EXPORT_COLUMNS = [
-    "report_id", "date", "station", "pm25", "unit",
-    "baseline_pm25", "increase_pm25", "increase_percent",
-    "robust_anomaly_score", "severity", "status", "analysis_type",
-    "explanation", "possible_contributors", "recommended_action", "evidence"
+    "report_id",
+    "date",
+    "station",
+    "pm25",
+    "unit",
+    "baseline_pm25",
+    "increase_pm25",
+    "increase_percent",
+    "robust_anomaly_score",
+    "severity",
+    "status",
+    "analysis_type",
+    "explanation",
+    "possible_contributors",
+    "recommended_action",
+    "evidence"
 ]
 
 
 def anomaly_csv_response(reports, filename):
     rows = []
+
     for report in reports:
         row = report.copy()
-        row["evidence"] = json.dumps(row.get("evidence", {}), ensure_ascii=False)
+
+        row["evidence"] = json.dumps(
+            row.get("evidence", {}),
+            ensure_ascii=False
+        )
+
         rows.append(row)
 
     output = io.StringIO(newline="")
-    pd.DataFrame(rows, columns=ANOMALY_EXPORT_COLUMNS).to_csv(output, index=False)
+
+    pd.DataFrame(
+        rows,
+        columns=ANOMALY_EXPORT_COLUMNS
+    ).to_csv(
+        output,
+        index=False
+    )
+
     csv_bytes = output.getvalue().encode("utf-8-sig")
 
     return StreamingResponse(
         iter([csv_bytes]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"'
+        }
     )
 
 
@@ -1604,21 +1942,39 @@ def export_anomalies(
 ):
     if station:
         validate_station(station)
+
     reports = generate_anomaly_reports(station)
-    reports = filter_anomaly_reports(reports, date, start_date, end_date, severity)
+
+    reports = filter_anomaly_reports(
+        reports,
+        date,
+        start_date,
+        end_date,
+        severity
+    )
 
     if date:
         suffix = f"_{date}"
+
     elif start_date or end_date:
         suffix = f"_{start_date or 'start'}_to_{end_date or 'end'}"
+
     else:
         suffix = "_complete_archive"
 
     if station:
-        safe_station = re.sub(r"[^A-Za-z0-9_-]+", "_", station).strip("_")
+        safe_station = re.sub(
+            r"[^A-Za-z0-9_-]+",
+            "_",
+            station
+        ).strip("_")
+
         suffix = f"_{safe_station}{suffix}"
 
-    return anomaly_csv_response(reports, f"bengaluru_anomaly_reports{suffix}.csv")
+    return anomaly_csv_response(
+        reports,
+        f"bengaluru_anomaly_reports{suffix}.csv"
+    )
 
 
 @app.get("/api/export/anomalies/daily-summary.csv")
@@ -1632,15 +1988,25 @@ def export_daily_anomaly_summary(
         end_date=end_date,
         station=station
     )
+
     output = io.StringIO(newline="")
-    pd.DataFrame(summary["daily_summary"]).to_csv(output, index=False)
+
+    pd.DataFrame(
+        summary["daily_summary"]
+    ).to_csv(
+        output,
+        index=False
+    )
+
     csv_bytes = output.getvalue().encode("utf-8-sig")
 
     return StreamingResponse(
         iter([csv_bytes]),
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": 'attachment; filename="bengaluru_daily_anomaly_summary.csv"'
+            "Content-Disposition": (
+                'attachment; filename="bengaluru_daily_anomaly_summary.csv"'
+            )
         }
     )
 
