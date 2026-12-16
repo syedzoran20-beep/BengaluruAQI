@@ -1,0 +1,83 @@
+{
+    "project": "Bengaluru Air Quality Forecasting",
+    "target": "Next-day PM2.5",
+    "created_at": "2026-11-14T00:39:55",
+    "dataset_records": 9123,
+    "unique_dates": 3022,
+    "features": [
+        "temperature_mean",
+        "humidity_mean",
+        "wind_speed_mean",
+        "wind_direction_sin",
+        "wind_direction_cos",
+        "precipitation_total",
+        "surface_pressure_mean",
+        "pm25_lag_1",
+        "pm25_lag_2",
+        "pm25_lag_3",
+        "pm25_lag_7",
+        "station_key"
+    ],
+    "split": {
+        "training": 6264,
+        "validation": 1333,
+        "testing": 1526,
+        "training_start": "2017-01-15",
+        "training_end": "2023-06-27",
+        "validation_start": "2023-06-28",
+        "validation_end": "2024-10-02",
+        "testing_start": "2024-10-03",
+        "testing_end": "2025-12-30"
+    },
+    "validation_results": {
+        "Linear Regression": {
+            "MAE": 15.955,
+            "RMSE": 21.29,
+            "R2": 0.5389
+        },
+        "Random Forest": {
+            "MAE": 15.257,
+            "RMSE": 20.697,
+            "R2": 0.5642
+        },
+        "HistGradientBoosting": {
+            "MAE": 14.401,
+            "RMSE": 20.102,
+            "R2": 0.5889
+        }
+    },
+    "selected_model": "HistGradientBoosting",
+    "baseline_test_results": {
+        "MAE": 4.594,
+        "RMSE": 7.086,
+        "R2": 0.7159
+    },
+    "test_results": {
+        "MAE": 9.171,
+        "RMSE": 13.23,
+        "R2": 0.0098
+    },
+    "station_test_results": {
+        "BTM Layout": {
+            "MAE": 6.767,
+            "RMSE": 9.793,
+            "R2": 0.2896
+        },
+        "Bapuji Nagar": {
+            "MAE": 14.2,
+            "RMSE": 18.666,
+            "R2": -0.7123
+        },
+        "Hombegowda Nagar": {
+            "MAE": 8.85,
+            "RMSE": 12.975,
+            "R2": 0.2133
+        },
+        "Peenya": {
+            "MAE": 7.395,
+            "RMSE": 10.224,
+            "R2": 0.0799
+        }
+    },
+    "model_path": "models/best_pm25_model.joblib"
+}

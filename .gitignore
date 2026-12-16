@@ -4,7 +4,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
-datasets/
 recordings/
 *.log
 .DS_Store

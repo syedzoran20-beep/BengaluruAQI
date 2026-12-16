@@ -1,0 +1,82 @@
+{
+    "project": "Bengaluru Air Quality Forecasting",
+    "prediction_target": "Next-day PM2.5",
+    "timezone": "Asia/Kolkata",
+    "pollution_thresholds": {
+        "historical_minimum_hourly_readings": 12,
+        "new_minimum_15_minute_readings": 48
+    },
+    "weather_minimum_hourly_readings": 18,
+    "stations": {
+        "bapuji_nagar": {
+            "station_name": "Bapuji Nagar",
+            "historical_usable_days": 1779,
+            "new_usable_days": 654,
+            "combined_unique_days": 2433,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2018-06-03",
+            "last_date": "2025-11-08",
+            "days_with_daily_mean_above_300": 3
+        },
+        "btm_layout": {
+            "station_name": "BTM Layout",
+            "historical_usable_days": 2209,
+            "new_usable_days": 660,
+            "combined_unique_days": 2869,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2017-01-01",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "hombe_gowda": {
+            "station_name": "Hombegowda Nagar",
+            "historical_usable_days": 1887,
+            "new_usable_days": 719,
+            "combined_unique_days": 2606,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2018-07-04",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 0
+        },
+        "peenya": {
+            "station_name": "Peenya",
+            "historical_usable_days": 2275,
+            "new_usable_days": 667,
+            "combined_unique_days": 2942,
+            "overlapping_dates_resolved": 0,
+            "first_date": "2017-01-02",
+            "last_date": "2025-12-31",
+            "days_with_daily_mean_above_300": 4
+        }
+    },
+    "total_daily_pollution_records": 10850,
+    "total_daily_weather_records": 3287,
+    "total_model_dataset_records": 9123,
+    "model_dataset_first_date": "2017-01-15",
+    "model_dataset_last_date": "2025-12-30",
+    "model_dataset_columns": [
+        "date",
+        "station",
+        "station_key",
+        "pm25",
+        "reading_count",
+        "source",
+        "minimum_pm25",
+        "maximum_pm25",
+        "temperature_mean",
+        "humidity_mean",
+        "wind_speed_mean",
+        "wind_direction_sin",
+        "wind_direction_cos",
+        "precipitation_total",
+        "surface_pressure_mean",
+        "weather_hours",
+        "pm25_lag_1",
+        "pm25_lag_2",
+        "pm25_lag_3",
+        "pm25_lag_7",
+        "target_next_day_pm25",
+        "target_date"
+    ],
+    "important_note": "The target is next-calendar-day PM2.5. Weather features are from the prediction-origin day. No missing pollution targets are fabricated."
+}

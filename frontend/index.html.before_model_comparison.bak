@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d1b">
+    <title>Bengaluru Air Quality Forecasting | AI Intelligence Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/premium.css">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <a href="#overview" class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-wind"></i></div>
+            <div class="brand-copy">
+                <strong>BENGALURU<span>AIR</span></strong>
+                <small>CLIMATE INTELLIGENCE</small>
+            </div>
+        </a>
+
+        <div class="side-label">MAIN MENU</div>
+        <nav class="navigation">
+            <a href="#overview" class="nav-link active"><i class="fa-solid fa-house"></i><span>Command centre</span></a>
+            <a href="#forecast" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i><span>24-hour forecast</span><em>AI</em></a>
+            <a href="#history" class="nav-link"><i class="fa-solid fa-chart-area"></i><span>Air quality trends</span></a>
+            <a href="#stations" class="nav-link"><i class="fa-solid fa-map-location-dot"></i><span>Station network</span></a>
+        </nav>
+
+        <div class="side-label">INTELLIGENCE</div>
+        <nav class="navigation">
+            <a href="#weather" class="nav-link"><i class="fa-solid fa-cloud-sun"></i><span>Weather insights</span></a>
+            <a href="#performance" class="nav-link"><i class="fa-solid fa-brain"></i><span>Model evaluation</span></a>
+            <a href="#about" class="nav-link"><i class="fa-solid fa-circle-nodes"></i><span>About platform</span></a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-city-card">
+            <div class="city-card-top"><span class="live-indicator"></span> DATA CONNECTION</div>
+            <strong>Historical archive</strong>
+            <p>Curated air quality and weather observations. No live sensor feed.</p>
+            <div class="city-card-bottom"><i class="fa-solid fa-database"></i> FOUR MONITORING STATIONS</div>
+        </div>
+
+        <div class="sidebar-footer">
+            <span>BUILT FOR A CLEANER CITY</span>
+            <span>AI / DATA SCIENCE</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-title">
+                <span class="topbar-overline">ENVIRONMENTAL INTELLIGENCE</span>
+                <strong>City overview <span>/ Bengaluru, India</span></strong>
+            </div>
+            <div class="topbar-right">
+                <div class="data-indicator"><span class="live-indicator"></span> HISTORICAL + MODEL DATA</div>
+                <div class="top-date"><i class="fa-regular fa-calendar"></i><span id="todayDate">Loading...</span></div>
+                <div class="profile-icon">BA</div>
+            </div>
+        </header>
+
+        <section class="page-content" id="overview">
+
+            <section class="hero-panel">
+                <div class="hero-background-grid"></div>
+                <div class="hero-content">
+                    <div class="hero-kicker"><span class="hero-kicker-dot"></span> BENGALURU AIR QUALITY INTELLIGENCE</div>
+                    <h1>See the invisible.<br><span>Understand the air.</span></h1>
+                    <p>Exploring Bengaluru's pollution patterns through historical environmental data, machine learning evaluation and 24-hour atmospheric model forecasts.</p>
+                    <div class="hero-actions">
+                        <a href="#history" class="primary-action">Explore air quality <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="#forecast" class="secondary-action">View AI forecast <i class="fa-solid fa-chart-line"></i></a>
+                    </div>
+                    <div class="hero-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> BENGALURU, KARNATAKA</span>
+                        <span><i class="fa-solid fa-layer-group"></i> 4 MONITORING LOCATIONS</span>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="hero-visual-label">THE CITY / FROM ABOVE</div>
+                    <div class="atmosphere-glow"></div>
+                    <div class="hero-sun"></div>
+                    <div class="hero-city">
+                        <div class="tower tower-a"></div>
+                        <div class="tower tower-b"></div>
+                        <div class="tower tower-c"></div>
+                        <div class="tower tower-d"></div>
+                        <div class="tower tower-e"></div>
+                        <div class="tower tower-f"></div>
+                        <div class="tower tower-g"></div>
+                        <div class="tower tower-h"></div>
+                        <div class="tower tower-i"></div>
+                    </div>
+                    <div class="hero-scan scan-a"></div>
+                    <div class="hero-scan scan-b"></div>
+                    <div class="hero-coordinate coordinate-a">12.9716° N</div>
+                    <div class="hero-coordinate coordinate-b">77.5946° E</div>
+                    <div class="hero-visual-footer"><span></span> URBAN ATMOSPHERE MONITORING</div>
+                </div>
+            </section>
+
+            <div class="section-heading overview-heading">
+                <div>
+                    <span class="section-kicker">01 / CITY PULSE</span>
+                    <h2>Environmental snapshot</h2>
+                </div>
+                <div class="station-select-wrap">
+                    <label for="stationSelect">SELECT MONITORING STATION</label>
+                    <div class="select-box">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <select id="stationSelect">
+                            <option value="Bapuji Nagar">Bapuji Nagar</option>
+                            <option value="BTM Layout">BTM Layout</option>
+                            <option value="Hombegowda Nagar">Hombegowda Nagar</option>
+                            <option value="Peenya">Peenya</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <section class="metrics-grid">
+                <article class="metric-card metric-primary">
+                    <div class="metric-top"><span>CURRENT MODELLED PM2.5</span><div class="metric-icon"><i class="fa-solid fa-wind"></i></div></div>
+                    <div class="metric-value"><strong id="currentPm">--</strong><span>µg/m³</span></div>
+                    <div class="metric-bottom"><span>Latest model data: <strong id="latestObservationDate">--</strong></span><span class="metric-accent">01</span></div>
+                    <div class="metric-progress"><span></span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span>NEXT 24-HOUR OUTLOOK</span><div class="metric-icon"><i class="fa-solid fa-chart-line"></i></div></div>
+                    <div class="metric-value"><strong id="forecastPm">--</strong><span>µg/m³</span></div>
+                    <div class="metric-bottom"><span>Open-Meteo atmospheric model</span><span class="metric-accent">02</span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span>MEAN TEMPERATURE</span><div class="metric-icon"><i class="fa-solid fa-temperature-half"></i></div></div>
+                    <div class="metric-value"><strong id="temperature">--</strong><span>°C</span></div>
+                    <div class="metric-bottom"><span>Current weather model</span><span class="metric-accent">03</span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span>RELATIVE HUMIDITY</span><div class="metric-icon"><i class="fa-solid fa-droplet"></i></div></div>
+                    <div class="metric-value"><strong id="humidity">--</strong><span>%</span></div>
+                    <div class="metric-bottom"><span>Current weather model</span><span class="metric-accent">04</span></div>
+                </article>
+            </section>
+
+            <section class="content-grid main-analytics-grid">
+                <article class="panel history-panel" id="history">
+                    <div class="panel-heading">
+                        <div><span class="section-kicker">02 / HISTORICAL INTELLIGENCE</span><h2>Reading the pollution curve</h2><p>How PM2.5 concentration changes over time</p></div>
+                        <div class="range-select"><i class="fa-regular fa-calendar"></i>
+                            <select id="historyRange">
+                                <option value="30">30 days</option>
+                                <option value="90">90 days</option>
+                                <option value="180">6 months</option>
+                                <option value="365">1 year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-summary"><span><i></i> DAILY PM2.5</span><small>MICROGRAMS / M³</small></div>
+                    <div class="chart-container">
+                        <canvas id="historyChart"></canvas>
+                        <div id="historyEmpty" class="chart-empty">Loading historical readings...</div>
+                    </div>
+                    <div class="chart-footer"><span><i class="fa-solid fa-circle-info"></i> Historical observations, not live measurements</span><span>SELECTED STATION</span></div>
+                </article>
+
+                <article class="panel forecast-panel" id="forecast">
+                    <div class="forecast-topline"><span class="section-kicker">03 / ATMOSPHERIC FORECAST</span><div class="forecast-ai-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div></div>
+                    <h2>The next 24 hours,<br><span>in perspective.</span></h2>
+                    <p class="forecast-intro">Live atmospheric model outlook for the selected Bengaluru area.</p>
+                    <div class="forecast-date"><i class="fa-regular fa-calendar"></i> TARGET PERIOD <strong id="forecastDate">--</strong></div>
+                    <div class="forecast-number"><strong id="predictionNumber">--</strong><span>µg/m³</span></div>
+                    <div class="forecast-live-meta"><span>LATEST MODEL DATA</span><strong id="forecastUpdated">--</strong></div>
+                    <div class="forecast-caption">PREDICTED PM2.5 CONCENTRATION</div>
+                    <div class="forecast-status"><span class="status-dot"></span><strong id="riskStatus">Awaiting data</strong></div>
+                    <div class="prediction-details">
+                        <div><span>LOWEST HOURLY MODEL VALUE</span><b id="predictionLower">--</b></div>
+                        <div><span>HIGHEST HOURLY MODEL VALUE</span><b id="predictionUpper">--</b></div>
+                    </div>
+                    <div class="forecast-method"><i class="fa-solid fa-circle-info"></i><span id="forecastNote">Forecast methodology will appear here.</span></div>
+                </article>
+            </section>
+
+            <section class="section-block" id="stations">
+                <div class="section-heading">
+                    <div><span class="section-kicker">04 / MONITORING NETWORK</span><h2>Four points across the city.</h2><p>Explore the monitored locations and their latest available observations.</p></div>
+                    <span class="section-note"><i class="fa-solid fa-location-crosshairs"></i> BENGALURU NETWORK</span>
+                </div>
+
+                <div class="station-layout">
+                    <div class="station-map-panel">
+                        <div class="map-topline"><span>STATION NETWORK / BENGALURU</span><i class="fa-solid fa-expand"></i></div>
+                        <div class="stylized-map">
+                            <div class="map-road road-one"></div>
+                            <div class="map-road road-two"></div>
+                            <div class="map-road road-three"></div>
+                            <div class="map-road road-four"></div>
+                            <div class="map-area area-one"></div>
+                            <div class="map-area area-two"></div>
+                            <div class="map-area area-three"></div>
+                            <div class="map-river"></div>
+                            <div class="map-pin pin-bapuji"><span></span><small>BAPUJI NAGAR</small></div>
+                            <div class="map-pin pin-btm"><span></span><small>BTM LAYOUT</small></div>
+                            <div class="map-pin pin-hombe"><span></span><small>HOMBEGOWDA</small></div>
+                            <div class="map-pin pin-peenya"><span></span><small>PEENYA</small></div>
+                            <div class="map-map-label">BENGALURU</div>
+                            <div class="map-scale">12.9° N &nbsp; / &nbsp; 77.5° E</div>
+                        </div>
+                        <div class="map-legend"><span><i></i> MONITORING LOCATIONS</span><span>SCHEMATIC CITY VIEW</span></div>
+                    </div>
+                    <div class="station-grid" id="stationGrid">
+                        <article class="station-card"><div class="station-card-icon"><i class="fa-solid fa-location-dot"></i></div><h3>Bapuji Nagar</h3><p>Loading station data...</p></article>
+                        <article class="station-card"><div class="station-card-icon"><i class="fa-solid fa-location-dot"></i></div><h3>BTM Layout</h3><p>Loading station data...</p></article>
+                        <article class="station-card"><div class="station-card-icon"><i class="fa-solid fa-location-dot"></i></div><h3>Hombegowda Nagar</h3><p>Loading station data...</p></article>
+                        <article class="station-card"><div class="station-card-icon"><i class="fa-solid fa-location-dot"></i></div><h3>Peenya</h3><p>Loading station data...</p></article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-grid section-block" id="weather">
+                <article class="panel weather-panel">
+                    <div class="panel-heading"><div><span class="section-kicker">05 / ATMOSPHERIC CONDITIONS</span><h2>Weather influences</h2><p>Current meteorological conditions from the weather model</p></div><div class="weather-main-icon"><i class="fa-solid fa-cloud-sun"></i></div></div>
+                    <div class="weather-grid">
+                        <div class="weather-item"><i class="fa-solid fa-temperature-half"></i><span>Temperature</span><strong id="weatherTemp">--</strong></div>
+                        <div class="weather-item"><i class="fa-solid fa-droplet"></i><span>Humidity</span><strong id="weatherHumidity">--</strong></div>
+                        <div class="weather-item"><i class="fa-solid fa-wind"></i><span>Wind speed</span><strong id="windSpeed">--</strong></div>
+                        <div class="weather-item"><i class="fa-solid fa-cloud-rain"></i><span>Precipitation</span><strong id="precipitation">--</strong></div>
+                    </div>
+                </article>
+
+                <article class="panel performance-panel" id="performance">
+                    <div class="panel-heading"><div><span class="section-kicker">06 / MODEL VALIDATION</span><h2>How well does it predict?</h2><p>Persistence baseline · Untouched test dataset</p></div><div class="performance-icon"><i class="fa-solid fa-microchip"></i></div></div>
+                    <div class="model-stats">
+                        <div><span>MEAN ABSOLUTE ERROR</span><b id="modelMae">--</b></div>
+                        <div><span>ROOT MEAN SQUARED ERROR</span><b id="modelRmse">--</b></div>
+                        <div><span>R² SCORE</span><b id="modelR2">--</b></div>
+                    </div>
+                    <div class="model-note"><i class="fa-solid fa-circle-info"></i><span id="modelExplanation">Metrics are calculated from the held-out test period.</span></div>
+                </article>
+            </section>
+
+            <section class="about-panel" id="about">
+                <div class="about-symbol"><i class="fa-solid fa-earth-asia"></i></div>
+                <div class="about-copy"><span class="section-kicker">THE PROJECT / OUR PURPOSE</span><h2>Better data.<br><span>Clearer decisions.</span></h2><p>An academic AI and Data Science project analysing historical PM2.5 and meteorological observations across four Bengaluru monitoring stations. The platform explores pollution patterns and next-day forecasting using historical analysis and atmospheric forecasting.</p></div>
+                <div class="about-tech"><span>PYTHON</span><span>FASTAPI</span><span>SCIKIT-LEARN</span><span>CHART.JS</span></div>
+            </section>
+
+            <footer class="page-footer">
+                <span><i class="fa-solid fa-wind"></i> BENGALURU AIR <span class="footer-muted">/ Climate Intelligence</span></span>
+                <span>ACADEMIC AI & DATA SCIENCE PROJECT <i class="fa-solid fa-leaf"></i></span>
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/script.js"></script>
+</body>
+</html>
+
+
+
+
+
