@@ -292,87 +292,75 @@ import json
 
 OPEN_METEO_CACHE = {}
 OPEN_METEO_CACHE_LOCK = threading.Lock()
+OPEN_METEO_REQUEST_LOCK = threading.Lock()
 
 OPEN_METEO_CACHE_DURATION = 1800  # 30 minutes
 
 
 def fetch_open_meteo_json(url):
 
+    cache_key = url
     current_time = time.time()
 
-    # Create a unique cache key for each API URL
-    cache_key = url
-
-    # Check for a valid cached response
+    # Check cache first
     with OPEN_METEO_CACHE_LOCK:
-
         cached_entry = OPEN_METEO_CACHE.get(cache_key)
 
         if cached_entry:
-
-            cached_data = cached_entry["data"]
-            cached_time = cached_entry["timestamp"]
-
-            cache_age = current_time - cached_time
+            cache_age = current_time - cached_entry["timestamp"]
 
             if cache_age < OPEN_METEO_CACHE_DURATION:
+                print(f"Open-Meteo cache hit ({int(cache_age)} seconds old)")
+                return cached_entry["data"]
 
-                print(
-                    f"Open-Meteo cache hit "
-                    f"({int(cache_age)} seconds old)"
-                )
+    # Allow only one Open-Meteo request at a time
+    with OPEN_METEO_REQUEST_LOCK:
 
-                return cached_data
-
-    # Request fresh data
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "BengaluruAirQualityForecast/1.0"
-        }
-    )
-
-    try:
-
-        with urllib.request.urlopen(
-            request,
-            timeout=20
-        ) as response:
-
-            fresh_data = json.loads(
-                response.read().decode("utf-8")
-            )
-
-        # Store successful response
+        # Check cache again because another request may have populated it
         with OPEN_METEO_CACHE_LOCK:
-
-            OPEN_METEO_CACHE[cache_key] = {
-                "data": fresh_data,
-                "timestamp": time.time()
-            }
-
-        print("Open-Meteo fresh response cached successfully")
-
-        return fresh_data
-
-    except Exception as error:
-
-        # Reuse the last successful response if available
-        with OPEN_METEO_CACHE_LOCK:
-
             cached_entry = OPEN_METEO_CACHE.get(cache_key)
 
-        if cached_entry:
+            if cached_entry:
+                cache_age = time.time() - cached_entry["timestamp"]
 
-            print(
-                "Open-Meteo request failed. "
-                f"Using cached response. Error: {error}"
-            )
+                if cache_age < OPEN_METEO_CACHE_DURATION:
+                    print("Open-Meteo cache hit after waiting")
+                    return cached_entry["data"]
 
-            return cached_entry["data"]
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "BengaluruAirQualityForecast/1.0"
+            }
+        )
 
-        # No previous successful response exists
-        raise
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                fresh_data = json.loads(
+                    response.read().decode("utf-8")
+                )
+
+            with OPEN_METEO_CACHE_LOCK:
+                OPEN_METEO_CACHE[cache_key] = {
+                    "data": fresh_data,
+                    "timestamp": time.time()
+                }
+
+            print("Open-Meteo fresh response cached successfully")
+
+            return fresh_data
+
+        except Exception as error:
+
+            # Reuse the last successful response, even if expired
+            with OPEN_METEO_CACHE_LOCK:
+                cached_entry = OPEN_METEO_CACHE.get(cache_key)
+
+            if cached_entry:
+                print(f"Using stale Open-Meteo cache. Error: {error}")
+                return cached_entry["data"]
+
+            raise
 
 
 
