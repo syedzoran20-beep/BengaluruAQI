@@ -2366,6 +2366,14 @@ def test_weather():
             "source": "Open-Meteo"
         }
 
+    except urllib.error.HTTPError as error:
+        return {
+            "success": False,
+            "status": error.code,
+            "headers": dict(error.headers),
+            "response": error.read().decode("utf-8", errors="replace")
+        }
+
     except Exception as error:
         return {
             "success": False,
