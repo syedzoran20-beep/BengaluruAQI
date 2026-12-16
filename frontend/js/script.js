@@ -574,21 +574,27 @@ async function loadDashboard() {
 
         const sourceNote = $("weatherSourceNote");
 
-        if (sourceNote) {
-            sourceNote.textContent = data.fallback_mode
-                ? "Historical fallback data — live weather provider unavailable."
-                : "Weather forecast supplied by Open-Meteo. Forecast data is model-based, not a ground sensor reading.";
-        }
+if (sourceNote) {
+    sourceNote.textContent = data.weather_live
+        ? "Weather forecast supplied by Open-Meteo. These are model-based estimates, not ground sensor readings."
+        : "Historical weather data — live weather provider unavailable.";
+}
 
         const forecastIntro = document.querySelector(".forecast-intro");
 
-        if (forecastIntro) {
-            forecastIntro.textContent =
-                `Forecast input observation: ${formatDate(data.data_date)}. ` +
-                (data.fallback_mode
-                    ? "Historical fallback weather information is being displayed."
-                    : "Open-Meteo atmospheric model outlook for the next 24 hours. This is not a ground-station measurement.");
-        }
+if (forecastIntro) {
+    const airText = data.live_data
+        ? "Open-Meteo model-based PM2.5 estimates are available."
+        : "Showing the latest historical PM2.5 observation and a persistence baseline.";
+
+    const weatherText = data.weather_live
+        ? "Live weather forecast is available."
+        : "Historical weather information is being displayed.";
+
+    forecastIntro.textContent =
+        `Pollution observation date: ${formatDate(data.data_date)}. ` +
+        `${airText} ${weatherText}`;
+}
 
         updateStationSelection();
 
@@ -1006,14 +1012,12 @@ async function loadStationOverview() {
         );
 
         if (selected) {
-            setText("todayDate", new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric"
-            }));
-
-            setText("latestObservationDate", formatDate(selected.latest_date));
-        }
+    setText("todayDate", new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    }));
+}
 
         updateStationSelection();
 

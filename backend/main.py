@@ -1,23 +1,37 @@
 import io
 import json
 import re
-import urllib.request
-from pathlib import Path
-import io
 import time
 import threading
 import urllib.request
 import urllib.error
+from pathlib import Path
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from backend.model_explainability import build_explainability_router
+
+
+# ==================================================
+# OPEN-METEO RESPONSE CACHE
+# ==================================================
 
 OPEN_METEO_CACHE = {}
 OPEN_METEO_CACHE_LOCK = threading.Lock()
-OPEN_METEO_CACHE_TTL = 900  # 15 minutes
+OPEN_METEO_CACHE_TTL = 900
 
 _original_urlopen = urllib.request.urlopen
 
 
 def cached_urlopen(url, *args, **kwargs):
-    url_string = url.full_url if hasattr(url, "full_url") else str(url)
+    url_string = (
+        url.full_url
+        if hasattr(url, "full_url")
+        else str(url)
+    )
 
     if "open-meteo.com" not in url_string:
         return _original_urlopen(url, *args, **kwargs)
@@ -32,7 +46,9 @@ def cached_urlopen(url, *args, **kwargs):
 
     try:
         response = _original_urlopen(url, *args, **kwargs)
-        data = response.read()
+
+        with response:
+            data = response.read()
 
         with OPEN_METEO_CACHE_LOCK:
             OPEN_METEO_CACHE[url_string] = {
@@ -48,7 +64,7 @@ def cached_urlopen(url, *args, **kwargs):
                 cached = OPEN_METEO_CACHE.get(url_string)
 
             if cached:
-                print("Open-Meteo: using previously cached response")
+                print("Open-Meteo: using cached response after HTTP 429")
                 return io.BytesIO(cached["data"])
 
         raise
@@ -65,12 +81,6 @@ def cached_urlopen(url, *args, **kwargs):
 
 
 urllib.request.urlopen = cached_urlopen
-import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
-from backend.model_explainability import build_explainability_router
 
 
 # ==================================================
@@ -252,19 +262,14 @@ def validate_station(station):
 def pm25_category(value):
     if value <= 30:
         return "Good"
-
     if value <= 60:
         return "Satisfactory"
-
     if value <= 90:
         return "Moderate"
-
     if value <= 120:
         return "Poor"
-
     if value <= 250:
         return "Very Poor"
-
     return "Severe"
 
 
@@ -273,6 +278,23 @@ def date_string(value):
         return None
 
     return str(pd.to_datetime(value).date())
+
+
+def fetch_open_meteo_json(url):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "BengaluruAirQualityForecast/1.0"
+        }
+    )
+
+    with urllib.request.urlopen(
+        request,
+        timeout=20
+    ) as response:
+        return json.loads(
+            response.read().decode("utf-8")
+        )
 
 
 # ==================================================
@@ -352,36 +374,33 @@ def dashboard(
         "&timezone=Asia%2FKolkata"
     )
 
+    # --------------------------------------------------
+    # 1. FETCH WEATHER INDEPENDENTLY
+    # --------------------------------------------------
+
+    weather = None
+    weather_error = None
+    weather_live = False
+
     try:
-        request = urllib.request.Request(
-            air_url,
-            headers={
-                "User-Agent": "BengaluruAirQualityForecast/1.0"
-            }
-        )
+        weather = fetch_open_meteo_json(weather_url)
+        weather_live = True
+        print(f"Live weather loaded successfully for {station}")
 
-        with urllib.request.urlopen(
-            request,
-            timeout=20
-        ) as response:
-            air = json.loads(
-                response.read().decode("utf-8")
-            )
+    except Exception as error:
+        weather_error = str(error)
+        print(f"Weather API unavailable: {weather_error}")
 
-        request = urllib.request.Request(
-            weather_url,
-            headers={
-                "User-Agent": "BengaluruAirQualityForecast/1.0"
-            }
-        )
+    # --------------------------------------------------
+    # 2. FETCH AIR QUALITY INDEPENDENTLY
+    # --------------------------------------------------
 
-        with urllib.request.urlopen(
-            request,
-            timeout=20
-        ) as response:
-            weather = json.loads(
-                response.read().decode("utf-8")
-            )
+    air = None
+    air_error = None
+    air_live = False
+
+    try:
+        air = fetch_open_meteo_json(air_url)
 
         current_time = air["current"]["time"]
         current_pm25 = air["current"]["pm2_5"]
@@ -403,19 +422,25 @@ def dashboard(
                 "The live air-quality provider returned incomplete data."
             )
 
-        prediction = sum(future_values) / len(future_values)
-        lower = min(future_values)
-        upper = max(future_values)
+        air_live = True
 
-        tomorrow = (
-            pd.Timestamp(current_time) + pd.Timedelta(days=1)
-        ).date()
+    except Exception as error:
+        air_error = str(error)
+        print(f"Air-quality API unavailable: {air_error}")
+
+    # --------------------------------------------------
+    # 3. PREPARE WEATHER DATA
+    # --------------------------------------------------
+
+    current_weather = {}
+    hourly_weather = []
+    daily_weather = []
+
+    if weather_live and weather is not None:
 
         current_weather = weather.get("current", {})
         hourly_data = weather.get("hourly", {})
         daily_data = weather.get("daily", {})
-
-        hourly_weather = []
 
         hourly_fields = [
             "temperature_2m",
@@ -425,10 +450,16 @@ def dashboard(
             "wind_speed_10m"
         ]
 
+        weather_current_time = current_weather.get("time")
+
         hourly_times = hourly_data.get("time", [])
 
         for index, timestamp in enumerate(hourly_times):
-            if timestamp < current_time:
+
+            if (
+                weather_current_time
+                and timestamp < weather_current_time
+            ):
                 continue
 
             item = {
@@ -449,8 +480,6 @@ def dashboard(
             if len(hourly_weather) >= 24:
                 break
 
-        daily_weather = []
-
         daily_fields = [
             "weather_code",
             "temperature_2m_max",
@@ -464,6 +493,7 @@ def dashboard(
         daily_dates = daily_data.get("time", [])
 
         for index, forecast_date in enumerate(daily_dates):
+
             item = {
                 "date": forecast_date
             }
@@ -484,57 +514,126 @@ def dashboard(
 
             daily_weather.append(item)
 
+        weather_source = "Open-Meteo Forecast API"
+        weather_updated_at = current_weather.get("time")
+
+    else:
+
+        # Historical weather fallback
+        weather_source = "Historical weather dataset"
+
+        if not weather_df.empty:
+
+            weather_row = weather_df.sort_values(
+                "date"
+            ).iloc[-1]
+
+            current_weather = {
+                "temperature_2m": safe_float(
+                    weather_row.get("temperature_mean")
+                ),
+                "relative_humidity_2m": safe_float(
+                    weather_row.get("humidity_mean")
+                ),
+                "wind_speed_10m": safe_float(
+                    weather_row.get("wind_speed_mean")
+                ),
+                "precipitation": safe_float(
+                    weather_row.get("precipitation_total")
+                ),
+                "surface_pressure": safe_float(
+                    weather_row.get("surface_pressure_mean")
+                ),
+                "time": str(weather_row["date"])
+            }
+
+            weather_updated_at = str(weather_row["date"])
+
+        else:
+            weather_updated_at = None
+
+    # --------------------------------------------------
+    # 4. COMMON WEATHER RESPONSE FIELDS
+    # --------------------------------------------------
+
+    weather_fields = {
+        "temperature": safe_float(
+            current_weather.get("temperature_2m")
+        ),
+        "humidity": safe_float(
+            current_weather.get("relative_humidity_2m")
+        ),
+        "wind_speed": safe_float(
+            current_weather.get("wind_speed_10m")
+        ),
+        "precipitation": safe_float(
+            current_weather.get("precipitation")
+        ),
+        "apparent_temperature": safe_float(
+            current_weather.get("apparent_temperature")
+        ),
+        "surface_pressure": safe_float(
+            current_weather.get("surface_pressure")
+        ),
+        "wind_direction": safe_float(
+            current_weather.get("wind_direction_10m")
+        ),
+        "wind_gusts": safe_float(
+            current_weather.get("wind_gusts_10m")
+        ),
+        "cloud_cover": safe_float(
+            current_weather.get("cloud_cover")
+        ),
+        "weather_code": safe_float(
+            current_weather.get("weather_code")
+        ),
+        "rain": safe_float(
+            current_weather.get("rain")
+        ),
+        "showers": safe_float(
+            current_weather.get("showers")
+        ),
+        "weather_updated_at": weather_updated_at,
+        "hourly_weather": hourly_weather,
+        "daily_weather": daily_weather,
+        "weather_source": weather_source,
+        "weather_live": weather_live
+    }
+
+    # --------------------------------------------------
+    # 5. LIVE AIR QUALITY RESPONSE
+    # --------------------------------------------------
+
+    if air_live:
+
+        prediction = sum(future_values) / len(future_values)
+        lower = min(future_values)
+        upper = max(future_values)
+
+        tomorrow = (
+            pd.Timestamp(current_time)
+            + pd.Timedelta(days=1)
+        ).date()
+
         return {
             "station": station,
             "data_date": current_time[:10],
             "updated_at": current_time,
             "target_date": str(tomorrow),
+
             "current_pm25": safe_float(current_pm25),
             "predicted_pm25": safe_float(prediction),
             "prediction_lower": safe_float(lower),
             "prediction_upper": safe_float(upper),
-            "prediction_method": "Open-Meteo hourly atmospheric model",
+
+            "prediction_method": (
+                "Open-Meteo hourly atmospheric model"
+            ),
+
             "risk_status": pm25_category(prediction),
-            "temperature": safe_float(
-                current_weather.get("temperature_2m")
-            ),
-            "humidity": safe_float(
-                current_weather.get("relative_humidity_2m")
-            ),
-            "wind_speed": safe_float(
-                current_weather.get("wind_speed_10m")
-            ),
-            "precipitation": safe_float(
-                current_weather.get("precipitation")
-            ),
-            "apparent_temperature": safe_float(
-                current_weather.get("apparent_temperature")
-            ),
-            "surface_pressure": safe_float(
-                current_weather.get("surface_pressure")
-            ),
-            "wind_direction": safe_float(
-                current_weather.get("wind_direction_10m")
-            ),
-            "wind_gusts": safe_float(
-                current_weather.get("wind_gusts_10m")
-            ),
-            "cloud_cover": safe_float(
-                current_weather.get("cloud_cover")
-            ),
-            "weather_code": safe_float(
-                current_weather.get("weather_code")
-            ),
-            "rain": safe_float(
-                current_weather.get("rain")
-            ),
-            "showers": safe_float(
-                current_weather.get("showers")
-            ),
-            "weather_updated_at": current_weather.get("time"),
-            "hourly_weather": hourly_weather,
-            "daily_weather": daily_weather,
-            "weather_source": "Open-Meteo Forecast API",
+
+            **weather_fields,
+
             "forecast_note": (
                 "Current PM2.5 and the average of the next 24 hourly "
                 "modelled PM2.5 values from Open-Meteo. The displayed "
@@ -542,106 +641,67 @@ def dashboard(
                 "a formal confidence interval. These are model-based "
                 "city-area estimates, not readings from a CPCB ground sensor."
             ),
+
             "data_source": "Open-Meteo Air Quality API",
-            "live_data": True
+            "live_data": True,
+            "fallback_mode": False,
+            "fallback_reason": None,
+            "weather_error": weather_error
         }
 
-    except Exception as error:
-        # FALLBACK: Use local historical datasets when external APIs fail
+    # --------------------------------------------------
+    # 6. HISTORICAL PM2.5 FALLBACK
+    # --------------------------------------------------
 
-        historical_rows = pollution_df[
-            pollution_df["station"] == station
-        ].sort_values("date")
+    historical_rows = pollution_df[
+        pollution_df["station"] == station
+    ].sort_values("date")
 
-        if historical_rows.empty:
-            raise HTTPException(
-                status_code=404,
-                detail="No historical readings available for this station."
-            )
+    if historical_rows.empty:
+        raise HTTPException(
+            status_code=404,
+            detail="No historical readings available for this station."
+        )
 
-        # Latest available historical pollution reading
-        latest = historical_rows.iloc[-1]
+    latest = historical_rows.iloc[-1]
 
-        historical_pm25 = safe_float(latest["pm25"])
-        historical_date = pd.to_datetime(latest["date"])
+    historical_pm25 = safe_float(latest["pm25"])
+    historical_date = pd.to_datetime(latest["date"])
 
-        # Persistence baseline, not the trained ML model
-        fallback_prediction = historical_pm25
+    fallback_prediction = historical_pm25
 
-        # Get historical weather information safely
-        if not weather_df.empty:
-            weather_row = weather_df.sort_values("date").iloc[-1]
+    return {
+        "station": station,
 
-            temperature = safe_float(
-                weather_row.get("temperature_mean")
-            )
-            humidity = safe_float(
-                weather_row.get("humidity_mean")
-            )
-            wind_speed = safe_float(
-                weather_row.get("wind_speed_mean")
-            )
-            precipitation = safe_float(
-                weather_row.get("precipitation_total")
-            )
-            surface_pressure = safe_float(
-                weather_row.get("surface_pressure_mean")
-            )
-            weather_updated_at = str(weather_row["date"])
+        "data_date": str(historical_date.date()),
+        "updated_at": str(historical_date),
+        "target_date": str(
+            historical_date + pd.Timedelta(days=1)
+        ),
 
-        else:
-            temperature = None
-            humidity = None
-            wind_speed = None
-            precipitation = None
-            surface_pressure = None
-            weather_updated_at = None
+        "current_pm25": historical_pm25,
+        "predicted_pm25": fallback_prediction,
+        "prediction_lower": fallback_prediction,
+        "prediction_upper": fallback_prediction,
 
-        return {
-            "station": station,
-            "data_date": str(historical_date.date()),
-            "updated_at": str(historical_date),
-            "target_date": str(
-                historical_date + pd.Timedelta(days=1)
-            ),
+        "prediction_method": "Historical persistence baseline",
+        "risk_status": pm25_category(fallback_prediction),
 
-            "current_pm25": historical_pm25,
-            "predicted_pm25": fallback_prediction,
-            "prediction_lower": fallback_prediction,
-            "prediction_upper": fallback_prediction,
+        **weather_fields,
 
-            "prediction_method": "Historical persistence baseline",
-            "risk_status": pm25_category(fallback_prediction),
+        "forecast_note": (
+            "The live air-quality service is unavailable. "
+            "Showing the latest available historical PM2.5 observation "
+            "and a simple persistence baseline, not a live PM2.5 forecast. "
+            "Weather data is fetched independently and may still be live."
+        ),
 
-            "temperature": temperature,
-            "humidity": humidity,
-            "wind_speed": wind_speed,
-            "precipitation": precipitation,
-            "apparent_temperature": None,
-            "surface_pressure": surface_pressure,
-            "wind_direction": None,
-            "wind_gusts": None,
-            "cloud_cover": None,
-            "weather_code": None,
-            "rain": None,
-            "showers": None,
-
-            "weather_updated_at": weather_updated_at,
-            "hourly_weather": [],
-            "daily_weather": [],
-
-            "weather_source": "Historical weather dataset",
-            "forecast_note": (
-                "External air-quality service unavailable. "
-                "Showing historical observations and a simple "
-                "persistence baseline, not a live forecast."
-            ),
-
-            "data_source": "Local historical pollution dataset",
-            "live_data": False,
-            "fallback_mode": True,
-            "fallback_reason": str(error)
-        }
+        "data_source": "Local historical pollution dataset",
+        "live_data": False,
+        "fallback_mode": True,
+        "fallback_reason": air_error,
+        "weather_error": weather_error
+    }
 
 
 # ==================================================
@@ -914,8 +974,10 @@ def analytics_overview():
             "station_count": station_count,
             "start_date": date_string(earliest_date),
             "latest_pollution_date": date_string(latest_date),
-            "latest_weather_date": date_string(
-                weather_df["date"].max()
+            "latest_weather_date": (
+                date_string(weather_df["date"].max())
+                if not weather_df.empty
+                else None
             )
         },
         "pollution_statistics": {
@@ -1032,7 +1094,7 @@ def weather_correlation(
     max_points: int = Query(600, ge=100, le=2000)
 ):
     pollution = pollution_df.copy()
-    weather = weather_df.copy()
+    weather_data = weather_df.copy()
 
     if station:
         validate_station(station)
@@ -1052,7 +1114,7 @@ def weather_correlation(
     available_weather_columns = [
         column
         for column in weather_columns
-        if column in weather.columns
+        if column in weather_data.columns
     ]
 
     if not available_weather_columns:
@@ -1062,8 +1124,8 @@ def weather_correlation(
         )
 
     for column in available_weather_columns:
-        weather[column] = pd.to_numeric(
-            weather[column],
+        weather_data[column] = pd.to_numeric(
+            weather_data[column],
             errors="coerce"
         )
 
@@ -1074,7 +1136,7 @@ def weather_correlation(
 
     merged = pd.merge(
         pollution[["date", "station", "pm25"]],
-        weather[["date"] + available_weather_columns],
+        weather_data[["date"] + available_weather_columns],
         on="date",
         how="inner"
     ).dropna(
@@ -1214,8 +1276,6 @@ def data_quality():
     """
     Summarises historical station coverage, source mix,
     observation density, data freshness and review flags.
-
-    High PM2.5 values are flagged for review, never removed.
     """
 
     today = (
@@ -1412,7 +1472,7 @@ ANOMALY_METHODOLOGY = {
 
 
 def generate_anomaly_reports(station=None):
-    """Generate the existing explainable historical PM2.5 anomaly reports."""
+    """Generate explainable historical PM2.5 anomaly reports."""
 
     if pollution_df.empty:
         raise HTTPException(
@@ -1450,19 +1510,19 @@ def generate_anomaly_reports(station=None):
         "precipitation_total"
     ]
 
-    weather = weather_df.copy()
+    weather_data = weather_df.copy()
 
     for column in weather_columns:
-        if column in weather.columns:
-            weather[column] = pd.to_numeric(
-                weather[column],
+        if column in weather_data.columns:
+            weather_data[column] = pd.to_numeric(
+                weather_data[column],
                 errors="coerce"
             )
 
     weather_lookup = {}
 
-    if not weather.empty:
-        for _, row in weather.iterrows():
+    if not weather_data.empty:
+        for _, row in weather_data.iterrows():
             weather_lookup[row["date"]] = row
 
     reports = []
@@ -1575,21 +1635,18 @@ def generate_anomaly_reports(station=None):
 
             if current_value >= 150 and difference >= 25:
                 severity = "critical"
-
             elif (
                 current_value >= 90
                 and difference >= 20
                 and (percentage_change >= 50 or robust_z >= 3.5)
             ):
                 severity = "high"
-
             elif (
                 current_value >= 60
                 and difference >= 15
                 and (percentage_change >= 50 or robust_z >= 3.5)
             ):
                 severity = "medium"
-
             else:
                 severity = "moderate"
 
@@ -1717,7 +1774,7 @@ def filter_anomaly_reports(
     end_date=None,
     severity=None
 ):
-    """Filter generated reports after baseline analysis has completed."""
+    """Filter generated reports after baseline analysis."""
 
     if date and (start_date or end_date):
         raise HTTPException(
@@ -1838,7 +1895,7 @@ def anomaly_daily_summary(
     end_date: str = Query(None),
     station: str = Query(None)
 ):
-    """Return every calendar day in range, including days with zero anomalies."""
+    """Return every calendar day in range, including zero-anomaly days."""
 
     if pollution_df.empty:
         raise HTTPException(
@@ -2016,10 +2073,8 @@ def export_anomalies(
 
     if date:
         suffix = f"_{date}"
-
     elif start_date or end_date:
         suffix = f"_{start_date or 'start'}_to_{end_date or 'end'}"
-
     else:
         suffix = "_complete_archive"
 
